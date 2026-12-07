@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>СОР по информатике (9 класс РК) — Логические основы компьютера</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .math-expr {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 0.85rem;
+            border-radius: 0.5rem;
+            display: inline-block;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        @keyframes pulse-urgent {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .timer-urgent {
+            animation: pulse-urgent 1s infinite;
+        }
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Top Navigation / Header -->
+    <header id="app-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                    &amp;1
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">СОР • Информатика 9 класс (РК)</h1>
+                        <span id="header-variant-badge" class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-700">VAR-0000</span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">2 четверть • Раздел 2: Логические основы компьютера</p>
+                </div>
+            </div>
+
+            <div id="header-quiz-controls" class="hidden flex items-center gap-2 sm:gap-3">
+                <button onclick="openDictionaryModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold transition cursor-pointer" title="Открыть словарь логических операций">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Словарь</span>
+                </button>
+
+                <div id="anticheat-pill" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold" title="Мониторинг вкладок активен">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Защита: <span id="violation-counter-header">0</span>/3</span>
+                </div>
+
+                <div class="hidden lg:flex flex-col items-end">
+                    <span id="header-student-info" class="text-xs font-medium text-slate-700">Ученик</span>
+                    <span id="header-progress-text" class="text-xs text-slate-500">Готово: 0 из 20</span>
+                </div>
+
+                <div id="timer-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-800 text-sm sm:text-base">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display">35:00</span>
+                </div>
+
+                <button onclick="openFinishModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+                    Завершить
+                </button>
+            </div>
+        </div>
+        <div id="top-progress-container" class="hidden w-full h-1 bg-slate-100">
+            <div id="top-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ================= 1. START SCREEN ================= -->
+        <section id="start-screen" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 px-6 py-8 sm:px-10 sm:py-10 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+                            ГОСО РК • 2 четверть • Суммативное оценивание за раздел
+                        </span>
+                        <span id="start-variant-preview" class="px-3 py-1 rounded-full bg-slate-900/40 font-mono text-xs font-bold tracking-wider">
+                            Учитель: kundyztoleugazy@gmail.com
+                        </span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                        Раздел 2: Логические основы компьютера
+                    </h2>
+                    <p class="text-brand-100 text-sm sm:text-base max-w-2xl">
+                        Сбалансированная работа для общеобразовательных школ РК (базовый и средний уровень): тесты, фрагменты таблиц истинности, соответствие по ГОСТ, схемы и конструкторы таблиц.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-10 space-y-7">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-brand-600">20</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-1">заданий</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600">35</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-1">минут</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600">20</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-1">макс. баллов</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-indigo-950 text-xs sm:text-sm">Словарь операций</h4>
+                                    <p class="text-[11px] text-indigo-800 mt-0.5">НЕ, И, ИЛИ, XOR, →, ≡ и приоритеты.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openDictionaryModal()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+                                Открыть
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-emerald-950 text-xs sm:text-sm">Журнал результатов</h4>
+                                    <p class="text-[11px] text-emerald-800 mt-0.5">Сохранение оценок для учителя (<span id="saved-count-badge">0</span>).</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openJournalModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+                                Журнал
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
+                        <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                            <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                            <span>Правила проведения СОР (Контроль фокуса)</span>
+                        </div>
+                        <ul class="text-xs sm:text-sm text-amber-800 space-y-1.5 pl-7 list-disc">
+                            <li>Тест запускается в <strong>полноэкранном режиме</strong>.</li>
+                            <li><strong>Запрещено</strong> переключать вкладки, сворачивать окно или открывать сторонние приложения.</li>
+                            <li>При <strong>3-м нарушении</strong> работа <strong>автоматически завершается и сдаётся</strong> с сохранением результата в журнал учителя (<span class="font-mono text-xs">kundyztoleugazy@gmail.com</span>).</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Спецификация целей обучения (20 заданий × 1 балл = 20 баллов)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-mono font-bold shrink-0">9.2.1.1</span>
+                                <span class="text-slate-700">Логические операции: 5 заданий × 1 б. = <strong>5.0 б.</strong> (базовый/средний)</span>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-mono font-bold shrink-0">9.2.1.2</span>
+                                <span class="text-slate-700">Таблицы истинности (фрагменты + конструкторы): 5 × 1 б. = <strong>5.0 б.</strong></span>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-mono font-bold shrink-0">9.3.2.1</span>
+                                <span class="text-slate-700">Логические элементы ПК (И, ИЛИ, НЕ, XOR): 5 × 1 б. = <strong>5.0 б.</strong></span>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-bold shrink-0">9.3.2.2</span>
+                                <span class="text-slate-700">Логические схемы по ГОСТ: 5 заданий × 1 б. = <strong>5.0 б.</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                            <div class="sm:col-span-2">
+                                <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Фамилия и Имя ученика</label>
+                                <input type="text" id="student-name" placeholder="Например: Алихан Сериков" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition text-sm">
+                            </div>
+                            <div>
+                                <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">Класс</label>
+                                <select id="student-class" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition text-sm bg-white">
+                                    <option value="9 «А»">9 «А»</option>
+                                    <option value="9 «Б»">9 «Б»</option>
+                                    <option value="9 «В»">9 «В»</option>
+                                    <option value="9 «Г»">9 «Г»</option>
+                                    <option value="9 «Д»">9 «Д»</option>
+                                    <option value="9 класс">9 класс</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="start-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                            Пожалуйста, введите фамилию и имя перед началом работы.
+                        </div>
+
+                        <button onclick="startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Сгенерировать вариант и начать</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. QUIZ SCREEN ================= -->
+        <section id="quiz-screen" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-select">
+
+            <div class="lg:col-span-8 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-brand-600 text-white font-bold text-sm">
+                                Вопрос 1 из 20
+                            </span>
+                            <span id="q-objective-badge" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/60 font-mono font-semibold text-xs">
+                                9.2.1.1
+                            </span>
+                            <span id="q-points-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 font-mono font-bold text-xs">
+                                1 балл
+                            </span>
+                            <span id="q-type-badge" class="hidden px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200/70 font-semibold text-xs">
+                                Конструктор таблицы
+                            </span>
+                        </div>
+                        <span id="q-difficulty-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                            Базовый уровень
+                        </span>
+                    </div>
+
+                    <div id="question-content" class="space-y-4"></div>
+
+                    <div id="options-container" class="mt-6 space-y-3"></div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm flex items-center gap-2 transition shadow-sm cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span>Назад</span>
+                    </button>
+
+                    <button onclick="clearCurrentAnswer()" class="px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                        Сбросить ответ
+                    </button>
+
+                    <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm flex items-center gap-2 transition shadow-sm cursor-pointer">
+                        <span id="next-btn-text">Далее</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-900 text-sm">Навигация по заданиям</h3>
+                        <span id="sidebar-answered-count" class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">0 / 20</span>
+                    </div>
+
+                    <div id="question-grid" class="grid grid-cols-5 gap-1.5"></div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-brand-600 inline-block"></span> Текущий</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-300 inline-block"></span> Готово</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-100 border border-amber-300 inline-block"></span> В процессе</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-200 inline-block"></span> Пусто</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <button onclick="toggleCalc()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+                        <span class="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            Калькулятор таблиц истинности
+                        </span>
+                        <svg id="calc-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="calc-body" class="px-5 pb-4 pt-2 border-t border-slate-100 space-y-2.5">
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="insertCalcSymbol('A')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 font-mono text-xs font-bold text-blue-800 cursor-pointer">A</button>
+                            <button type="button" onclick="insertCalcSymbol('B')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 font-mono text-xs font-bold text-blue-800 cursor-pointer">B</button>
+                            <button type="button" onclick="insertCalcSymbol('C')" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 font-mono text-xs font-bold text-blue-800 cursor-pointer">C</button>
+                            <button type="button" onclick="insertCalcSymbol('(')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer">(</button>
+                            <button type="button" onclick="insertCalcSymbol(')')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer">)</button>
+                            <button type="button" onclick="insertCalcSymbol('¬')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Инверсия (НЕ)">¬</button>
+                            <button type="button" onclick="insertCalcSymbol('∧')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Конъюнкция (И)">∧</button>
+                            <button type="button" onclick="insertCalcSymbol('∨')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Дизъюнкция (ИЛИ)">∨</button>
+                            <button type="button" onclick="insertCalcSymbol('⊕')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Исключающее ИЛИ (XOR)">⊕</button>
+                            <button type="button" onclick="insertCalcSymbol('→')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Импликация">→</button>
+                            <button type="button" onclick="insertCalcSymbol('≡')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-xs font-bold text-slate-700 cursor-pointer" title="Эквивалентность">≡</button>
+                            <button type="button" onclick="backspaceCalc()" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 font-mono text-xs font-bold text-amber-800 cursor-pointer" title="Удалить символ">⌫</button>
+                            <button type="button" onclick="clearCalc()" class="ml-auto px-2 py-1 rounded text-xs text-slate-400 hover:text-rose-600 cursor-pointer">Сброс</button>
+                        </div>
+
+                        <div class="flex gap-1.5">
+                            <input type="text" id="calc-expr-input" oninput="buildTruthTableCalc()" placeholder="(A ∧ B) → ¬C" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none font-mono text-xs font-bold text-slate-900">
+                            <button type="button" onclick="buildTruthTableCalc()" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+                                Построить
+                            </button>
+                        </div>
+
+                        <div id="calc-output" class="max-h-60 overflow-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2 text-xs">
+                            <p class="text-[11px] text-slate-500 text-center py-2">
+                                Введите формулу (например: <code class="font-mono text-slate-700">¬A ∨ (A ∧ B)</code>) для построения таблицы истинности.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- ================= 3. RESULTS SCREEN ================= -->
+        <section id="results-screen" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 px-6 py-8 sm:px-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-400">Результаты СОР • 9 класс РК</span>
+                            <span id="res-variant-badge" class="px-2 py-0.5 rounded bg-white/15 font-mono text-xs font-bold text-white">VAR-0000</span>
+                        </div>
+                        <h2 id="res-student-name" class="text-2xl sm:text-3xl font-extrabold">Ученик</h2>
+                        <p id="res-meta" class="text-slate-400 text-sm mt-1">Затраченное время: 14:20</p>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm px-6 py-4 rounded-2xl border border-white/10">
+                        <div class="text-right">
+                            <div class="text-xs text-slate-300 font-medium">Набрано баллов</div>
+                            <div class="text-3xl sm:text-4xl font-extrabold text-white">
+                                <span id="res-score">0</span><span class="text-lg text-slate-400 font-normal"> / 20</span>
+                            </div>
+                        </div>
+                        <div id="res-percent-badge" class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-xl shadow-lg">
+                            0%
+                        </div>
+                    </div>
+                </div>
+
+                <div id="res-proctor-banner" class="px-6 py-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span id="res-proctor-icon" class="text-base">🛡️</span>
+                        <span id="res-proctor-status" class="font-semibold text-emerald-900">Нарушений режима тестирования не зафиксировано (0/3).</span>
+                    </div>
+                    <span id="res-proctor-timestamps" class="font-mono text-xs text-slate-600"></span>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-5">
+                    <!-- Breakdown by Learning Objectives -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Анализ по целям обучения и дескрипторам ГОСО РК</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openJournalModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <span>Журнал учителя</span>
+                            </button>
+                            <button onclick="copyTeacherReport()" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                </svg>
+                                <span id="copy-report-text">Скопировать отчёт</span>
+                            </button>
+                            <button id="send-to-teacher-form-btn" onclick="sendResultToTeacherForm()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                                <span>Отправить учителю (если окно не открылось)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 text-emerald-950">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Результат автоматически записан в личный журнал учителя: <strong class="font-mono select-all">kundyztoleugazy@gmail.com</strong></span>
+                        </div>
+                        <span class="font-semibold text-emerald-700">✓ Записано в ведомость</span>
+                    </div>
+
+                    <div id="objectives-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <div class="flex items-center gap-2">
+                    <button id="filter-all" onclick="filterReview('all')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+                        Все вопросы (20)
+                    </button>
+                    <button id="filter-wrong" onclick="filterReview('wrong')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                        Только ошибки (<span id="wrong-count">0</span>)
+                    </button>
+                </div>
+
+                <button onclick="restartQuiz()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Новый случайный вариант</span>
+                </button>
+            </div>
+
+            <div id="review-list" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Finish Confirmation Modal -->
+    <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg shrink-0">!</div>
+                <h3 class="text-lg font-bold text-slate-900">Завершить выполнение СОР?</h3>
+            </div>
+            <p id="modal-summary-text" class="text-sm text-slate-600 leading-relaxed">
+                Вы ответили на X из 20 вопросов.
+            </p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button onclick="closeFinishModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">
+                    Вернуться к тесту
+                </button>
+                <button onclick="submitQuiz('manual')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer">
+                    Сдать работу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dictionary Modal -->
+    <div id="dictionary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">📘</span>
+                    <h3 class="font-bold text-base sm:text-lg">Словарь логических операций (9 класс РК)</h3>
+                </div>
+                <button onclick="closeDictionaryModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">1. Инверсия (НЕ) — <code class="font-mono text-indigo-700">¬A</code></div>
+                        <p class="text-xs text-slate-600">Меняет значение на противоположное: <code class="font-mono">¬0 = 1</code>, <code class="font-mono">¬1 = 0</code>. На схеме: кружок на выходе.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">2. Конъюнкция (И) — <code class="font-mono text-indigo-700">A ∧ B</code></div>
+                        <p class="text-xs text-slate-600">Логическое умножение. Истинна (<code class="font-mono">1</code>) только когда <strong>оба</strong> высказывания истинны (<code class="font-mono">1 ∧ 1 = 1</code>). На схеме: <code class="font-mono">&amp;</code>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">3. Дизъюнкция (ИЛИ) — <code class="font-mono text-indigo-700">A ∨ B</code></div>
+                        <p class="text-xs text-slate-600">Логическое сложение. Ложна (<code class="font-mono">0</code>) только когда <strong>оба</strong> высказывания ложны (<code class="font-mono">0 ∨ 0 = 0</code>). На схеме: <code class="font-mono">1</code>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">4. Исключающее ИЛИ — <code class="font-mono text-indigo-700">A ⊕ B</code></div>
+                        <p class="text-xs text-slate-600">Истинна (<code class="font-mono">1</code>), только если значения A и B <strong>различны</strong> (<code class="font-mono">1 ⊕ 0 = 1</code>, <code class="font-mono">1 ⊕ 1 = 0</code>). На схеме: <code class="font-mono">=1</code>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">5. Импликация — <code class="font-mono text-indigo-700">A → B</code></div>
+                        <p class="text-xs text-slate-600">Следование («если A, то B»). Ложна (<code class="font-mono">0</code>) <strong>только</strong> в одном случае: <code class="font-mono">1 → 0 = 0</code>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-1">6. Эквивалентность — <code class="font-mono text-indigo-700">A ≡ B</code></div>
+                        <p class="text-xs text-slate-600">Равнозначность. Истинна (<code class="font-mono">1</code>), когда значения A и B <strong>одинаковы</strong> (<code class="font-mono">0 ≡ 0 = 1</code>, <code class="font-mono">1 ≡ 1 = 1</code>).</p>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <strong>Порядок выполнения операций (приоритет):</strong><br>
+                    1) Скобки <code class="font-mono">( )</code> → 2) Инверсия <code class="font-mono">¬</code> → 3) Конъюнкция <code class="font-mono">∧</code> → 4) Дизъюнкция <code class="font-mono">∨</code> и <code class="font-mono">⊕</code> → 5) Импликация <code class="font-mono">→</code> → 6) Эквивалентность <code class="font-mono">≡</code>.
+                </div>
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeDictionaryModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Понятно</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Journal Modal -->
+    <div id="journal-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-emerald-700 text-white flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">📊</span>
+                        <h3 class="font-bold text-base sm:text-lg">Личный журнал результатов учителя</h3>
+                    </div>
+                    <p id="journal-storage-status" class="text-xs text-emerald-100 mt-0.5">Синхронизация журнала • Учитель: kundyztoleugazy@gmail.com</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportJournalCSV()" class="px-3.5 py-2 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+                        <span>⬇ Скачать CSV (Excel)</span>
+                    </button>
+                    <button onclick="closeJournalModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 flex-grow sm:flex-grow-0">
+                    <input type="text" id="journal-search" oninput="renderJournalTable()" placeholder="Поиск по ФИО ученика..." class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-emerald-600 w-full sm:w-64">
+                    <select id="journal-class-filter" onchange="renderJournalTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-emerald-600">
+                        <option value="ALL">Все классы</option>
+                        <option value="9 «А»">9 «А»</option>
+                        <option value="9 «Б»">9 «Б»</option>
+                        <option value="9 «В»">9 «В»</option>
+                        <option value="9 «Г»">9 «Г»</option>
+                        <option value="9 «Д»">9 «Д»</option>
+                        <option value="9 класс">9 класс</option>
+                    </select>
+                </div>
+                <span id="journal-total-summary" class="text-xs font-semibold text-slate-600">Показано записей: 0</span>
+            </div>
+
+            <div id="journal-table-wrapper" class="p-4 sm:p-6 overflow-auto flex-grow"></div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
+                <span>Почта учителя: <strong class="font-mono text-slate-700">kundyztoleugazy@gmail.com</strong> • Все завершённые попытки сохраняются автоматически.</span>
+                <button onclick="closeJournalModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anti-Cheat Warning Modal -->
+    <div id="anticheat-modal" class="hidden fixed inset-0 z-50 bg-rose-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-extrabold text-2xl shrink-0">⚠️</div>
+                <div>
+                    <span id="ac-violation-badge" class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-xs font-bold">НАРУШЕНИЕ №1 ИЗ 3</span>
+                    <h3 class="text-lg font-extrabold text-slate-900 mt-1">Зафиксирован выход со страницы!</h3>
+                </div>
+            </div>
+            <p id="ac-violation-desc" class="text-sm text-slate-700 leading-relaxed">
+                Переключение вкладок и сворачивание окна запрещены во время выполнения СОР.
+            </p>
+            <div class="pt-2">
+                <button onclick="acknowledgeViolation()" class="w-full py-3 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-md cursor-pointer">
+                    Вернуться в полноэкранный режим
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results storage module: shared "db" capability with localStorage fallback -->
+    <script>
+        const TEACHER_LABEL = "kundyztoleugazy@gmail.com";
+        const LOCAL_STORAGE_KEY = "sor9_results_v1";
+
+        window.savedResultsList = [];
+        let dbApi = null;
+
+        function loadLocalResults() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) window.savedResultsList = parsed;
+                }
+            } catch (e) {
+                console.warn("Не удалось прочитать локальный журнал:", e);
+            }
+        }
+
+        function saveLocalResults() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.savedResultsList));
+            } catch (e) {
+                console.warn("Не удалось сохранить локальный журнал:", e);
+            }
+        }
+
+        function mergeAndSortResults(items) {
+            const byId = new Map();
+            for (const rec of window.savedResultsList) {
+                if (rec.attemptId) byId.set(rec.attemptId, rec);
+            }
+            for (const item of items) {
+                const key = item.attemptId || item.id;
+                if (key) byId.set(key, item);
+            }
+            const merged = Array.from(byId.values());
+            merged.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+            window.savedResultsList = merged;
+            saveLocalResults();
+            updateSavedCountUI();
+            const modal = document.getElementById('journal-modal');
+            if (modal && !modal.classList.contains('hidden') && typeof window.renderJournalTable === 'function') {
+                window.renderJournalTable();
+            }
+        }
+
+        function updateJournalStatusUI(text) {
+            const el = document.getElementById('journal-storage-status');
+            if (el) el.textContent = text;
+        }
+
+        function updateSavedCountUI() {
+            const badge = document.getElementById('saved-count-badge');
+            if (badge) badge.textContent = window.savedResultsList.length;
+        }
+
+        async function initResultsStorage() {
+            loadLocalResults();
+            updateSavedCountUI();
+            updateJournalStatusUI(`Журнал сохраняется на этом устройстве • Учитель: ${TEACHER_LABEL}`);
+
+            if (!(typeof window.claude !== 'undefined' && typeof window.claude.use === 'function')) {
+                return;
+            }
+
+            try {
+                dbApi = await window.claude.use('db');
+            } catch (e) {
+                dbApi = null;
+            }
+
+            if (!dbApi) {
+                // Общее хранилище недоступно для этого просмотра (например, ученик
+                // не вошёл в аккаунт Claude) — работаем только локально на этом устройстве.
+                return;
+            }
+
+            try {
+                const resultsQuery = dbApi.collection('sor_results').orderBy('timestampMs', 'desc').limit(500);
+                resultsQuery.onSnapshot((snap) => {
+                    const items = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+                    mergeAndSortResults(items);
+                    updateJournalStatusUI(`Общий журнал активен (${window.savedResultsList.length} зап.) • Учитель: ${TEACHER_LABEL}`);
+                }, (err) => {
+                    console.warn("Ошибка подписки на общий журнал:", err);
+                    updateJournalStatusUI(`Журнал сохраняется только на этом устройстве • ${TEACHER_LABEL}`);
+                });
+            } catch (e) {
+                console.warn("Не удалось подключить общий журнал:", e);
+            }
+        }
+
+        const resultsReadyPromise = initResultsStorage();
+
+        window.saveResultRecord = async function (record) {
+            const attemptId = record.attemptId || `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const fullRecord = { ...record, attemptId, teacherEmail: TEACHER_LABEL };
+
+            mergeAndSortResults([fullRecord]);
+
+            await resultsReadyPromise;
+
+            if (!dbApi) return;
+
+            try {
+                await dbApi.collection('sor_results').doc(attemptId).set(fullRecord);
+                updateJournalStatusUI(`Записано в общий журнал (${window.savedResultsList.length} зап.) • ${TEACHER_LABEL}`);
+            } catch (err) {
+                console.warn("Не удалось записать в общий журнал, результат остался только локально:", err);
+            }
+        };
+
+        // ---- Экспорт результата в Google-форму учителя ----
+        // Работает на любом устройстве и без входа в аккаунт Claude, т.к. это обычный переход по ссылке.
+        // Чтобы включить:
+        // 1) создайте Google-форму с текстовыми полями в том же порядке, что перечислены в entries ниже
+        //    (ФИО, Класс, Вариант, Балл, Максимум, Процент, Время, Нарушения, Дата).
+        // 2) В форме: "⋮" (три точки вверху) → "Получить предзаполненную ссылку" → заполните любыми
+        //    тестовыми значениями → "Получить ссылку" → "Копировать ссылку".
+        // 3) Вставьте скопированную ссылку в консоли браузера одной строкой, чтобы увидеть её целиком,
+        //    и найдите в ней: ID формы (идёт после /forms/d/e/ и до /viewform) и номера entry.XXXXXXXXX
+        //    для каждого поля — впишите их ниже вместо ВАШ_ID_ФОРМЫ и entry.000000001 и т.д.
+        // 4) Поставьте enabled: true.
+        const GOOGLE_FORM_CONFIG = {
+            enabled: false,
+            viewFormBaseUrl: "https://docs.google.com/forms/d/e/ВАШ_ID_ФОРМЫ/viewform",
+            entries: {
+                studentName: "entry.000000001",
+                studentClass: "entry.000000002",
+                variantCode: "entry.000000003",
+                score: "entry.000000004",
+                maxScore: "entry.000000005",
+                percentage: "entry.000000006",
+                timeSpent: "entry.000000007",
+                violations: "entry.000000008",
+                dateFormatted: "entry.000000009"
+            }
+        };
+
+        function buildGoogleFormUrl(record) {
+            if (!GOOGLE_FORM_CONFIG.enabled) return null;
+            const params = new URLSearchParams();
+            params.set('usp', 'pp_url');
+            for (const key in GOOGLE_FORM_CONFIG.entries) {
+                const entryId = GOOGLE_FORM_CONFIG.entries[key];
+                if (record[key] !== undefined && record[key] !== null) {
+                    params.set(entryId, record[key]);
+                }
+            }
+            return `${GOOGLE_FORM_CONFIG.viewFormBaseUrl}?${params.toString()}`;
+        }
+
+        window.sendResultToTeacherForm = function () {
+            if (!window.__lastGoogleFormUrl) return;
+            window.open(window.__lastGoogleFormUrl, '_blank', 'noopener');
+        };
+    </script>
+
+    <!-- Truth Table Calculator Script -->
+    <script>
+        function toggleCalc() {
+            const body = document.getElementById('calc-body');
+            const chevron = document.getElementById('calc-chevron');
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function insertCalcSymbol(sym) {
+            const inp = document.getElementById('calc-expr-input');
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            const text = inp.value;
+            inp.value = text.substring(0, start) + sym + text.substring(end);
+            inp.selectionStart = inp.selectionEnd = start + sym.length;
+            inp.focus();
+            buildTruthTableCalc();
+        }
+
+        function backspaceCalc() {
+            const inp = document.getElementById('calc-expr-input');
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            if (start !== end) {
+                inp.value = inp.value.substring(0, start) + inp.value.substring(end);
+                inp.selectionStart = inp.selectionEnd = start;
+            } else if (start > 0) {
+                inp.value = inp.value.substring(0, start - 1) + inp.value.substring(start);
+                inp.selectionStart = inp.selectionEnd = start - 1;
+            }
+            inp.focus();
+            buildTruthTableCalc();
+        }
+
+        function clearCalc() {
+            const inp = document.getElementById('calc-expr-input');
+            if (inp) inp.value = '';
+            const out = document.getElementById('calc-output');
+            if (out) {
+                out.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-2">Введите формулу (например: <code class="font-mono text-slate-700">¬A ∨ (A ∧ B)</code>) для построения таблицы истинности.</p>`;
+            }
+        }
+
+        function evaluateBooleanFormula(rawExpr, env) {
+            let expr = rawExpr
+                .replace(/\s+/g, '')
+                .replace(/<->|↔|==|=/g, '≡')
+                .replace(/->|=>/g, '→')
+                .replace(/!|~/g, '¬')
+                .replace(/&|\*/g, '∧')
+                .replace(/\||\+/g, '∨')
+                .replace(/\^/g, '⊕')
+                .toUpperCase();
+
+            let pos = 0;
+            function peek() { return expr[pos] || null; }
+            function consume() { return expr[pos++]; }
+
+            function parseEquiv() {
+                let left = parseImpl();
+                while (peek() === '≡') {
+                    consume();
+                    const right = parseImpl();
+                    left = (left === right) ? 1 : 0;
+                }
+                return left;
+            }
+
+            function parseImpl() {
+                let left = parseOrXor();
+                if (peek() === '→') {
+                    consume();
+                    const right = parseImpl();
+                    left = (left === 1 && right === 0) ? 0 : 1;
+                }
+                return left;
+            }
+
+            function parseOrXor() {
+                let left = parseAnd();
+                while (peek() === '∨' || peek() === '⊕') {
+                    const op = consume();
+                    const right = parseAnd();
+                    if (op === '∨') left = (left === 1 || right === 1) ? 1 : 0;
+                    else left = (left !== right) ? 1 : 0;
+                }
+                return left;
+            }
+
+            function parseAnd() {
+                let left = parseNot();
+                while (peek() === '∧') {
+                    consume();
+                    const right = parseNot();
+                    left = (left === 1 && right === 1) ? 1 : 0;
+                }
+                return left;
+            }
+
+            function parseNot() {
+                if (peek() === '¬') {
+                    consume();
+                    return 1 - parseNot();
+                }
+                return parsePrimary();
+            }
+
+            function parsePrimary() {
+                const ch = peek();
+                if (!ch) throw new Error("Неожиданный конец выражения");
+                if (ch === '(') {
+                    consume();
+                    const val = parseEquiv();
+                    if (consume() !== ')') throw new Error("Не закрыта скобка ')'");
+                    return val;
+                }
+                if (ch === '0' || ch === '1') {
+                    consume();
+                    return Number(ch);
+                }
+                if (/[A-Z]/.test(ch)) {
+                    consume();
+                    if (!(ch in env)) throw new Error(`Неизвестная переменная: ${ch}`);
+                    return env[ch];
+                }
+                throw new Error(`Недопустимый символ: ${ch}`);
+            }
+
+            const result = parseEquiv();
+            if (pos < expr.length) throw new Error(`Лишний символ: ${expr[pos]}`);
+            return result;
+        }
+
+        function buildTruthTableCalc() {
+            const inp = document.getElementById('calc-expr-input');
+            const out = document.getElementById('calc-output');
+            const raw = inp.value.trim();
+
+            if (!raw) {
+                clearCalc();
+                return;
+            }
+
+            const upper = raw.toUpperCase();
+            const vars = [...new Set((upper.match(/[A-Z]/g) || []))].sort();
+
+            if (vars.length === 0) {
+                try {
+                    const val = evaluateBooleanFormula(raw, {});
+                    out.innerHTML = `<div class="text-center py-2 font-mono font-bold text-slate-800">Результат константы: <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${val}</span></div>`;
+                } catch (err) {
+                    out.innerHTML = `<div class="text-center py-1.5 text-rose-600 text-[11px] font-medium">${err.message}</div>`;
+                }
+                return;
+            }
+
+            if (vars.length > 4) {
+                out.innerHTML = `<div class="text-center py-1.5 text-rose-600 text-[11px] font-medium">Используйте не более 4 переменных (например, A, B, C).</div>`;
+                return;
+            }
+
+            try {
+                const rowCount = Math.pow(2, vars.length);
+                const rows = [];
+                for (let i = 0; i < rowCount; i++) {
+                    const env = {};
+                    const vals = [];
+                    for (let b = vars.length - 1; b >= 0; b--) {
+                        const bit = (i >> b) & 1;
+                        const varName = vars[vars.length - 1 - b];
+                        env[varName] = bit;
+                        vals.push(bit);
+                    }
+                    const fVal = evaluateBooleanFormula(raw, env);
+                    rows.push({ vals, fVal });
+                }
+
+                out.innerHTML = `
+                    <table class="w-full text-center border-collapse border border-slate-300 font-mono text-xs bg-white">
+                        <thead class="bg-slate-100 text-slate-800">
+                            <tr>
+                                ${vars.map(v => `<th class="border border-slate-300 py-1 px-2 font-bold">${v}</th>`).join('')}
+                                <th class="border border-slate-300 py-1 px-2 bg-emerald-50 text-emerald-900 font-bold">F</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map(r => `
+                                <tr class="hover:bg-slate-50">
+                                    ${r.vals.map(v => `<td class="border border-slate-300 py-1 px-2">${v}</td>`).join('')}
+                                    <td class="border border-slate-300 py-1 px-2 font-bold ${r.fVal === 1 ? 'bg-emerald-50/70 text-emerald-700' : 'text-slate-700'}">${r.fVal}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (err) {
+                out.innerHTML = `<div class="text-center py-1.5 text-rose-600 text-[11px] font-medium">Проверьте синтаксис: ${err.message}</div>`;
+            }
+        }
+    </script>
+
+    <script>
+        const TEACHER_EMAIL = "kundyztoleugazy@gmail.com";
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateCircuitSVG(type, labels = ['A', 'B', 'C'], values = null, traceConfig = null) {
+            const l0 = values ? `${labels[0]}=${values[0]}` : labels[0];
+            const l1 = values ? `${labels[1]}=${values[1]}` : labels[1];
+            const l2 = values ? `${labels[2]}=${values[2]}` : labels[2];
+
+            const renderWireBadge = (x, y, wireKey) => {
+                if (!traceConfig) return '';
+                const val = traceConfig.userWires[wireKey];
+                const label = val === null ? '?' : String(val);
+                const bg = val === null ? '#fef3c7' : (val === 1 ? '#059669' : '#334155');
+                const stroke = val === null ? '#d97706' : (val === 1 ? '#047857' : '#0f172a');
+                const textColor = val === null ? '#92400e' : '#ffffff';
+                return `
+                    <g onclick="toggleCircuitWire(${traceConfig.qIdx}, '${wireKey}')" style="cursor:pointer;">
+                        <rect x="${x - 16}" y="${y - 13}" width="32" height="24" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="2" />
+                        <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="${textColor}">${label}</text>
+                    </g>
+                `;
+            };
+
+            if (type === 'not_and_or') {
+                return `
+                <svg viewBox="0 0 430 165" class="w-full max-w-md mx-auto my-3 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                    <text x="14" y="38" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l0}</text>
+                    <text x="14" y="88" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l1}</text>
+                    <text x="14" y="138" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l2}</text>
+                    <line x1="48" y1="34" x2="78" y2="34" stroke="#475569" stroke-width="2"/>
+                    <rect x="78" y="18" width="36" height="32" rx="4" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                    <text x="96" y="39" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#0f172a">¬</text>
+                    <circle cx="118" cy="34" r="4" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                    <polyline points="122,34 150,34 150,56 175,56" fill="none" stroke="#475569" stroke-width="2"/>
+                    <line x1="48" y1="84" x2="175" y2="84" stroke="#475569" stroke-width="2"/>
+                    <rect x="175" y="42" width="44" height="56" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="197" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="bold" fill="#1d4ed8">&amp;</text>
+                    <polyline points="219,70 255,70 255,88 282,88" fill="none" stroke="#475569" stroke-width="2"/>
+                    <polyline points="48,134 255,134 255,116 282,116" fill="none" stroke="#475569" stroke-width="2"/>
+                    <rect x="282" y="74" width="44" height="56" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                    <text x="304" y="107" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="bold" fill="#15803d">1</text>
+                    <line x1="326" y1="102" x2="365" y2="102" stroke="#475569" stroke-width="2"/>
+                    <text x="372" y="107" font-family="JetBrains Mono, monospace" font-size="14" font-weight="bold" fill="#0f172a">F</text>
+                    ${renderWireBadge(146, 20, 'w1')}
+                    ${renderWireBadge(250, 56, 'w2')}
+                    ${renderWireBadge(352, 86, 'w3')}
+                </svg>`;
+            } else if (type === 'xor_and_not') {
+                return `
+                <svg viewBox="0 0 430 165" class="w-full max-w-md mx-auto my-3 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                    <text x="14" y="42" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l0}</text>
+                    <text x="14" y="88" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l1}</text>
+                    <text x="14" y="138" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l2}</text>
+                    <line x1="56" y1="38" x2="90" y2="38" stroke="#475569" stroke-width="2"/>
+                    <line x1="56" y1="84" x2="90" y2="84" stroke="#475569" stroke-width="2"/>
+                    <rect x="90" y="26" width="46" height="68" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="113" y="65" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="bold" fill="#6d28d9">=1</text>
+                    <polyline points="136,60 175,60 175,84 202,84" fill="none" stroke="#475569" stroke-width="2"/>
+                    <polyline points="56,134 175,134 175,112 202,112" fill="none" stroke="#475569" stroke-width="2"/>
+                    <rect x="202" y="70" width="44" height="56" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="224" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="bold" fill="#1d4ed8">&amp;</text>
+                    <line x1="246" y1="98" x2="282" y2="98" stroke="#475569" stroke-width="2"/>
+                    <rect x="282" y="80" width="36" height="36" rx="4" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+                    <text x="300" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="bold" fill="#be123c">¬</text>
+                    <circle cx="322" cy="98" r="4" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+                    <line x1="326" y1="98" x2="365" y2="98" stroke="#475569" stroke-width="2"/>
+                    <text x="372" y="103" font-family="JetBrains Mono, monospace" font-size="14" font-weight="bold" fill="#0f172a">F</text>
+                    ${renderWireBadge(165, 45, 'w1')}
+                    ${renderWireBadge(264, 80, 'w2')}
+                    ${renderWireBadge(352, 80, 'w3')}
+                </svg>`;
+            } else {
+                return `
+                <svg viewBox="0 0 430 175" class="w-full max-w-md mx-auto my-3 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                    <text x="14" y="36" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l0}</text>
+                    <text x="14" y="88" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l1}</text>
+                    <text x="14" y="142" font-family="JetBrains Mono, monospace" font-size="13" font-weight="bold" fill="#1e293b">${l2}</text>
+                    <line x1="56" y1="32" x2="115" y2="32" stroke="#475569" stroke-width="2"/>
+                    <line x1="56" y1="84" x2="82" y2="84" stroke="#475569" stroke-width="2"/>
+                    <circle cx="82" cy="84" r="3.5" fill="#334155"/>
+                    <polyline points="82,84 82,60 115,60" fill="none" stroke="#475569" stroke-width="2"/>
+                    <polyline points="82,84 82,110 115,110" fill="none" stroke="#475569" stroke-width="2"/>
+                    <line x1="56" y1="138" x2="115" y2="138" stroke="#475569" stroke-width="2"/>
+                    <rect x="115" y="18" width="44" height="54" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="137" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="bold" fill="#1d4ed8">&amp;</text>
+                    <rect x="115" y="96" width="44" height="54" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                    <text x="137" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="bold" fill="#15803d">1</text>
+                    <polyline points="159,45 205,45 205,72 232,72" fill="none" stroke="#475569" stroke-width="2"/>
+                    <polyline points="159,123 205,123 205,98 232,98" fill="none" stroke="#475569" stroke-width="2"/>
+                    <rect x="232" y="56" width="48" height="60" rx="4" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="256" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="bold" fill="#6d28d9">=1</text>
+                    <line x1="280" y1="86" x2="325" y2="86" stroke="#475569" stroke-width="2"/>
+                    <text x="332" y="91" font-family="JetBrains Mono, monospace" font-size="14" font-weight="bold" fill="#0f172a">F</text>
+                    ${renderWireBadge(190, 32, 'w1')}
+                    ${renderWireBadge(190, 138, 'w2')}
+                    ${renderWireBadge(310, 70, 'w3')}
+                </svg>`;
+            }
+        }
+
+        function buildMCQ({ objective, points = 1, difficulty, text, formula = null, table = null, diagram = null, correctOption, distractors, explanation }) {
+            const uniqueDistractors = [...new Set(distractors)].filter(d => d !== correctOption).slice(0, 3);
+            const allOptions = shuffle([correctOption, ...uniqueDistractors]);
+            const correctIndex = allOptions.indexOf(correctOption);
+
+            return {
+                type: 'mcq',
+                points,
+                objective,
+                difficulty,
+                text,
+                formula,
+                table,
+                diagram,
+                options: allOptions,
+                correct: correctIndex,
+                explanation
+            };
+        }
+
+        function buildMatchingQuestion({ objective, points = 1, difficulty, text, pairs, explanation }) {
+            const rightPool = shuffle(pairs.map(p => p.right));
+            return {
+                type: 'matching',
+                points,
+                objective,
+                difficulty,
+                text,
+                pairs,
+                rightPool,
+                explanation
+            };
+        }
+
+        function buildTruthTableQuestion({ difficulty, text, formula, vars, intermediateHeader, evalFn, explanation }) {
+            const rowCount = Math.pow(2, vars.length);
+            const expectedRows = [];
+            for (let i = 0; i < rowCount; i++) {
+                const inputs = [];
+                for (let b = vars.length - 1; b >= 0; b--) {
+                    inputs.push((i >> b) & 1);
+                }
+                const [midVal, finalVal] = evalFn(...inputs);
+                expectedRows.push({
+                    inputs,
+                    mid: midVal,
+                    final: finalVal
+                });
+            }
+
+            return {
+                type: 'truth_table',
+                points: 1,
+                objective: '9.2.1.2',
+                difficulty,
+                text,
+                formula,
+                vars,
+                intermediateHeader,
+                expectedRows,
+                explanation
+            };
+        }
+
+        function buildCircuitTraceQuestion({ difficulty, text, circuitType, labels, values, wireDescriptions, expectedWires, explanation }) {
+            return {
+                type: 'circuit_trace',
+                points: 1,
+                objective: '9.3.2.2',
+                difficulty,
+                text,
+                circuitType,
+                labels,
+                values,
+                wireDescriptions,
+                expectedWires,
+                explanation
+            };
+        }
+
+        function generateUniqueTestSet() {
+            const generated = [];
+
+            (() => {
+                const A = randInt(0, 1), B = randInt(0, 1);
+                const variants = [
+                    {
+                        f: "¬A ∧ B",
+                        val: ((1 - A) === 1 && B === 1) ? 1 : 0,
+                        e: `При A=${A}, B=${B}: сначала инверсия ¬${A} = ${1-A}, затем конъюнкция ${1-A} ∧ ${B} = ${((1 - A) === 1 && B === 1) ? 1 : 0}.`
+                    },
+                    {
+                        f: "A ∨ ¬B",
+                        val: (A === 1 || (1 - B) === 1) ? 1 : 0,
+                        e: `При A=${A}, B=${B}: сначала инверсия ¬${B} = ${1-B}, затем дизъюнкция ${A} ∨ ${1-B} = ${(A === 1 || (1 - B) === 1) ? 1 : 0}.`
+                    },
+                    {
+                        f: "(A ∧ B) → B",
+                        val: 1,
+                        e: `При A=${A}, B=${B}: конъюнкция (${A} ∧ ${B}) = ${(A===1&&B===1)?1:0}. Импликация ${(A===1&&B===1)?1:0} → ${B} равна 1.`
+                    }
+                ];
+                const v = pick(variants);
+                generated.push(buildMCQ({
+                    objective: "9.2.1.1",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: `Вычислите значение простого логического выражения при <strong>A = ${A}, B = ${B}</strong>:`,
+                    formula: v.f,
+                    correctOption: String(v.val),
+                    distractors: [String(1 - v.val), "Невозможно определить", "2"],
+                    explanation: v.e
+                }));
+            })();
+
+            (() => {
+                const patterns = [
+                    {
+                        r1: [1, 0, 0, 1], r2: [0, 0, 1, 0], r3: [1, 1, 0, 0],
+                        expr: "A ∧ ¬B ∧ ¬C",
+                        d1: "¬A ∧ B ∧ C",
+                        d2: "(A → B) ∧ ¬C",
+                        d3: "A ⊕ B ⊕ C",
+                        expl: "Конъюнкция A ∧ ¬B ∧ ¬C обращается в 1 исключительно на наборе (1, 0, 0), а на наборах (0, 0, 1) и (1, 1, 0) принимает значение 0."
+                    },
+                    {
+                        r1: [0, 1, 0, 1], r2: [1, 0, 1, 0], r3: [1, 1, 0, 0],
+                        expr: "¬A ∧ B ∧ ¬C",
+                        d1: "A ∧ ¬B ∧ C",
+                        d2: "¬A ∨ B ∨ ¬C",
+                        d3: "(A ⊕ B) ∧ C",
+                        expl: "Выражение ¬A ∧ B ∧ ¬C истинно (1) только при A=0, B=1, C=0, что полностью совпадает со всеми тремя строками фрагмента."
+                    },
+                    {
+                        r1: [0, 0, 1, 1], r2: [1, 0, 0, 0], r3: [0, 1, 1, 0],
+                        expr: "¬A ∧ ¬B ∧ C",
+                        d1: "A ∧ B ∧ ¬C",
+                        d2: "¬A ∧ B ∧ C",
+                        d3: "A ⊕ ¬B ⊕ C",
+                        expl: "Только конъюнкция ¬A ∧ ¬B ∧ C даёт 1 на первой строке (0, 0, 1) и 0 на второй (1, 0, 0) и третьей (0, 1, 1) строках."
+                    }
+                ];
+                const p = pick(patterns);
+                const tableHTML = `
+                    <table class="w-full max-w-xs mx-auto my-3 text-center border-collapse border border-slate-300 font-mono text-sm">
+                        <thead class="bg-slate-100">
+                            <tr><th class="border border-slate-300 py-1.5 px-3">A</th><th class="border border-slate-300 py-1.5 px-3">B</th><th class="border border-slate-300 py-1.5 px-3">C</th><th class="border border-slate-300 py-1.5 px-3 bg-brand-50 text-brand-800">F</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="border border-slate-300 py-1">${p.r1[0]}</td><td class="border border-slate-300 py-1">${p.r1[1]}</td><td class="border border-slate-300 py-1">${p.r1[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r1[3]}</td></tr>
+                            <tr><td class="border border-slate-300 py-1">${p.r2[0]}</td><td class="border border-slate-300 py-1">${p.r2[1]}</td><td class="border border-slate-300 py-1">${p.r2[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r2[3]}</td></tr>
+                            <tr><td class="border border-slate-300 py-1">${p.r3[0]}</td><td class="border border-slate-300 py-1">${p.r3[1]}</td><td class="border border-slate-300 py-1">${p.r3[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r3[3]}</td></tr>
+                        </tbody>
+                    </table>
+                `;
+                generated.push(buildMCQ({
+                    objective: "9.2.1.1",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: "Дан фрагмент таблицы истинности для некоторого выражения <strong>F(A, B, C)</strong>. Какое из приведённых выражений соответствует этому фрагменту?",
+                    table: tableHTML,
+                    correctOption: p.expr,
+                    distractors: [p.d1, p.d2, p.d3],
+                    explanation: p.expl
+                }));
+            })();
+
+            (() => {
+                const num = pick([18, 24, 25, 30, 35]);
+                const P = num % 5 === 0 ? 1 : 0;
+                const Q = num % 2 === 0 ? 1 : 0;
+                const ans = (P === 1 && Q === 0) ? 0 : 1;
+                generated.push(buildMCQ({
+                    objective: "9.2.1.1",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: `Даны два простых высказывания:<br>• <strong>P</strong> — «Число ${num} делится на 5»<br>• <strong>Q</strong> — «Число ${num} чётное»<br>Определите значение импликации:`,
+                    formula: "P → Q",
+                    correctOption: ans === 1 ? "Истина (1)" : "Ложь (0)",
+                    distractors: [ans === 1 ? "Ложь (0)" : "Истина (1)"],
+                    explanation: `Для числа ${num}: P = ${P}, Q = ${Q}. Импликация ${P} → ${Q} равна ${ans}.`
+                }));
+            })();
+
+            (() => {
+                const topics = [
+                    { t1: "Алматы", t2: "Астана" },
+                    { t1: "Байконур", t2: "Космос" },
+                    { t1: "Балхаш", t2: "Озеро" }
+                ];
+                const { t1, t2 } = pick(topics);
+                const n1 = randInt(10, 15) * 100;
+                const n2 = randInt(11, 16) * 100;
+                const both = randInt(3, 6) * 100;
+                const union = n1 + n2 - both;
+
+                generated.push(buildMCQ({
+                    objective: "9.2.1.1",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: `В поисковой системе приведены запросы и количество найденных страниц (в тысячах):<br>
+                    • <strong>${t1}</strong> — ${n1} тыс.<br>
+                    • <strong>${t2}</strong> — ${n2} тыс.<br>
+                    • <strong>${t1} | ${t2}</strong> (дизъюнкция) — ${union} тыс.<br>
+                    Сколько страниц (в тысячах) будет найдено по запросу <strong>${t1} &amp; ${t2}</strong> (конъюнкция)?`,
+                    correctOption: `${both} тыс.`,
+                    distractors: [`${both + 100} тыс.`, `${Math.abs(n1 - n2)} тыс.`, `${union - both} тыс.`],
+                    explanation: `По кругам Эйлера: N(A & B) = N(A) + N(B) − N(A | B) = ${n1} + ${n2} − ${union} = ${both} тыс.`
+                }));
+            })();
+
+            (() => {
+                generated.push(buildMatchingQuestion({
+                    objective: "9.2.1.1",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: "Установите соответствие между логическими операциями и условиями их истинности:",
+                    pairs: [
+                        { left: "Конъюнкция (A ∧ B)", right: "Истинна (1) только тогда, когда оба высказывания истинны" },
+                        { left: "Дизъюнкция (A ∨ B)", right: "Ложна (0) только тогда, когда оба высказывания ложны" },
+                        { left: "Импликация (A → B)", right: "Ложна (0) только тогда, когда из истины следует ложь (1 → 0)" },
+                        { left: "Эквивалентность (A ≡ B)", right: "Истинна (1) только тогда, когда значения A и B совпадают" }
+                    ],
+                    explanation: "Базовые определения логических связок: конъюнкция (логическое И), дизъюнкция (логическое ИЛИ), импликация (следование), эквивалентность (равнозначность)."
+                }));
+            })();
+
+            (() => {
+                const configs = [
+                    { vars: 3, f: "(A ∧ B) ∨ ¬C", ans: "8 строк" },
+                    { vars: 4, f: "(A ∧ B) ∨ (C → ¬D)", ans: "16 строк" },
+                    { vars: 5, f: "(A ∨ B) ∧ (C ≡ D) → E", ans: "32 строки" }
+                ];
+                const cfg = pick(configs);
+                generated.push(buildMCQ({
+                    objective: "9.2.1.2",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: "Сколько строк (не считая шапки таблицы) будет содержать полная таблица истинности для логического выражения:",
+                    formula: cfg.f,
+                    correctOption: cfg.ans,
+                    distractors: ["4 строки", "6 строк", "12 строк", "64 строки"].filter(x => x !== cfg.ans),
+                    explanation: `В выражении ${cfg.vars} уникальных логических переменных. Количество наборов равно 2^${cfg.vars} = ${Math.pow(2, cfg.vars)}.`
+                }));
+            })();
+
+            (() => {
+                const patterns = [
+                    {
+                        r1: [0, 1, 1, 1], r2: [1, 0, 1, 0], r3: [0, 0, 1, 0],
+                        expr: "¬A ∧ B ∧ C",
+                        d1: "A ∧ ¬B ∧ ¬C",
+                        d2: "¬A ∧ B ∧ ¬C",
+                        d3: "A ∨ ¬B ∨ C",
+                        expl: "Конъюнкция ¬A ∧ B ∧ C принимает значение 1 исключительно на наборе (0, 1, 1) и равна 0 на наборах (1, 0, 1) и (0, 0, 1)."
+                    },
+                    {
+                        r1: [1, 1, 0, 1], r2: [1, 0, 0, 0], r3: [0, 1, 0, 0],
+                        expr: "A ∧ B ∧ ¬C",
+                        d1: "¬A ∧ ¬B ∧ C",
+                        d2: "A ∧ ¬B ∧ C",
+                        d3: "(A ⊕ B) ∧ ¬C",
+                        expl: "Выражение A ∧ B ∧ ¬C истинно (1) только при A=1, B=1, C=0 и ложно (0) на остальных наборах фрагмента."
+                    },
+                    {
+                        r1: [1, 0, 1, 1], r2: [0, 1, 1, 0], r3: [1, 0, 0, 0],
+                        expr: "A ∧ ¬B ∧ C",
+                        d1: "¬A ∧ B ∧ ¬C",
+                        d2: "A ∧ B ∧ C",
+                        d3: "A ⊕ B ⊕ ¬C",
+                        expl: "Только конъюнкция A ∧ ¬B ∧ C обращается в 1 на первой строке (1, 0, 1) и даёт 0 на второй (0, 1, 1) и третьей (1, 0, 0) строках."
+                    }
+                ];
+                const p = pick(patterns);
+                const tableHTML = `
+                    <table class="w-full max-w-xs mx-auto my-3 text-center border-collapse border border-slate-300 font-mono text-sm">
+                        <thead class="bg-slate-100">
+                            <tr><th class="border border-slate-300 py-1.5 px-3">A</th><th class="border border-slate-300 py-1.5 px-3">B</th><th class="border border-slate-300 py-1.5 px-3">C</th><th class="border border-slate-300 py-1.5 px-3 bg-brand-50 text-brand-800">F</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="border border-slate-300 py-1">${p.r1[0]}</td><td class="border border-slate-300 py-1">${p.r1[1]}</td><td class="border border-slate-300 py-1">${p.r1[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r1[3]}</td></tr>
+                            <tr><td class="border border-slate-300 py-1">${p.r2[0]}</td><td class="border border-slate-300 py-1">${p.r2[1]}</td><td class="border border-slate-300 py-1">${p.r2[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r2[3]}</td></tr>
+                            <tr><td class="border border-slate-300 py-1">${p.r3[0]}</td><td class="border border-slate-300 py-1">${p.r3[1]}</td><td class="border border-slate-300 py-1">${p.r3[2]}</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">${p.r3[3]}</td></tr>
+                        </tbody>
+                    </table>
+                `;
+                generated.push(buildMCQ({
+                    objective: "9.2.1.2",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: "Дан фрагмент таблицы истинности для некоторого выражения <strong>F(A, B, C)</strong>. Какое из приведённых выражений соответствует этому фрагменту?",
+                    table: tableHTML,
+                    correctOption: p.expr,
+                    distractors: [p.d1, p.d2, p.d3],
+                    explanation: p.expl
+                }));
+            })();
+
+            (() => {
+                const isNand = randInt(0, 1) === 0;
+                if (isNand) {
+                    const tableHTML = `
+                        <table class="w-full max-w-xs mx-auto my-3 text-center border-collapse border border-slate-300 font-mono text-sm">
+                            <thead class="bg-slate-100">
+                                <tr><th class="border border-slate-300 py-1.5 px-3">A</th><th class="border border-slate-300 py-1.5 px-3">B</th><th class="border border-slate-300 py-1.5 px-3">C</th><th class="border border-slate-300 py-1.5 px-3 bg-brand-50 text-brand-800">F</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">1</td></tr>
+                                <tr><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">1</td></tr>
+                                <tr><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">0</td></tr>
+                            </tbody>
+                        </table>
+                    `;
+                    generated.push(buildMCQ({
+                        objective: "9.2.1.2",
+                        points: 1,
+                        difficulty: "Средний",
+                        text: "Дан фрагмент таблицы истинности для некоторого выражения <strong>F(A, B, C)</strong>. Какое из приведённых выражений соответствует этому фрагменту?",
+                        table: tableHTML,
+                        correctOption: "¬A ∨ ¬B ∨ ¬C",
+                        distractors: ["A ∧ B ∧ C", "¬A ∧ ¬B ∧ ¬C", "A ⊕ B ⊕ C"],
+                        explanation: "Выражение ¬A ∨ ¬B ∨ ¬C ≡ ¬(A ∧ B ∧ C) равно 1 на всех наборах, кроме (1, 1, 1), где оно обращается в 0."
+                    }));
+                } else {
+                    const tableHTML = `
+                        <table class="w-full max-w-xs mx-auto my-3 text-center border-collapse border border-slate-300 font-mono text-sm">
+                            <thead class="bg-slate-100">
+                                <tr><th class="border border-slate-300 py-1.5 px-3">A</th><th class="border border-slate-300 py-1.5 px-3">B</th><th class="border border-slate-300 py-1.5 px-3">C</th><th class="border border-slate-300 py-1.5 px-3 bg-brand-50 text-brand-800">F</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">0</td></tr>
+                                <tr><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">1</td></tr>
+                                <tr><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1">0</td><td class="border border-slate-300 py-1">1</td><td class="border border-slate-300 py-1 font-bold bg-brand-50/50">1</td></tr>
+                            </tbody>
+                        </table>
+                    `;
+                    generated.push(buildMCQ({
+                        objective: "9.2.1.2",
+                        points: 1,
+                        difficulty: "Средний",
+                        text: "Дан фрагмент таблицы истинности для некоторого выражения <strong>F(A, B, C)</strong>. Какое из приведённых выражений соответствует этому фрагменту?",
+                        table: tableHTML,
+                        correctOption: "A ∨ B ∨ C",
+                        distractors: ["A ∧ B ∧ C", "¬A ∧ ¬B ∧ ¬C", "¬(A ∨ B ∨ C)"],
+                        explanation: "Дизъюнкция A ∨ B ∨ C обращается в 0 только когда все три переменные равны 0, а на всех остальных наборах равна 1."
+                    }));
+                }
+            })();
+
+            (() => {
+                const templates = [
+                    {
+                        formula: "F = ¬A ∨ (A ∧ B)",
+                        mid: "A ∧ B",
+                        fn: (a, b) => {
+                            const mid = (a === 1 && b === 1) ? 1 : 0;
+                            const fin = ((1 - a) === 1 || mid === 1) ? 1 : 0;
+                            return [mid, fin];
+                        },
+                        expl: "Сначала вычисляем конъюнкцию A ∧ B (равна 1 только при A=1, B=1), затем дизъюнкцию ¬A ∨ (A ∧ B). Ложь (0) только при A=1, B=0."
+                    },
+                    {
+                        formula: "F = (A ∨ B) ∧ ¬B",
+                        mid: "A ∨ B",
+                        fn: (a, b) => {
+                            const mid = (a === 1 || b === 1) ? 1 : 0;
+                            const fin = (mid === 1 && (1 - b) === 1) ? 1 : 0;
+                            return [mid, fin];
+                        },
+                        expl: "Вычисляем дизъюнкцию A ∨ B, затем конъюнкцию с ¬B. Истина (1) получается только при A=1, B=0."
+                    }
+                ];
+                const t = pick(templates);
+                generated.push(buildTruthTableQuestion({
+                    difficulty: "Средний",
+                    text: "<strong>Конструктор таблицы истинности:</strong> Наборы входных переменных (A, B) уже заданы. Нажимайте на ячейки (<span class=\"font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 text-blue-700\">?</span>), чтобы заполнить промежуточный столбец и итоговое значение функции <strong>F</strong>:",
+                    formula: t.formula,
+                    vars: ["A", "B"],
+                    intermediateHeader: t.mid,
+                    evalFn: t.fn,
+                    explanation: t.expl
+                }));
+            })();
+
+            (() => {
+                const templates = [
+                    {
+                        formula: "F = (A → B) ∧ (A ⊕ B)",
+                        mid: "A → B",
+                        fn: (a, b) => {
+                            const mid = (a === 1 && b === 0) ? 0 : 1;
+                            const xor = a !== b ? 1 : 0;
+                            const fin = (mid === 1 && xor === 1) ? 1 : 0;
+                            return [mid, fin];
+                        },
+                        expl: "Выражение истинно только когда A → B = 1 и A ≠ B одновременно, то есть при A=0, B=1."
+                    },
+                    {
+                        formula: "F = (A ≡ B) ∨ B",
+                        mid: "A ≡ B",
+                        fn: (a, b) => {
+                            const mid = a === b ? 1 : 0;
+                            const fin = (mid === 1 || b === 1) ? 1 : 0;
+                            return [mid, fin];
+                        },
+                        expl: "Эквивалентность A ≡ B равна 1 на наборах (0,0) и (1,1). После дизъюнкции с B ложь (0) остаётся только при A=1, B=0."
+                    }
+                ];
+                const t = pick(templates);
+                generated.push(buildTruthTableQuestion({
+                    difficulty: "Средний",
+                    text: "<strong>Конструктор таблицы истинности:</strong> Вычислите значения промежуточного действия и результирующего столбца <strong>F</strong> для всех 4 наборов:",
+                    formula: t.formula,
+                    vars: ["A", "B"],
+                    intermediateHeader: t.mid,
+                    evalFn: t.fn,
+                    explanation: t.expl
+                }));
+            })();
+
+            (() => {
+                const s1 = randInt(0, 1), s2 = randInt(0, 1), s3 = randInt(0, 1);
+                const xorOut = s1 !== s2 ? 1 : 0;
+                const finalOut = (xorOut === 1 || s3 === 1) ? 1 : 0;
+                generated.push(buildMCQ({
+                    objective: "9.3.2.1",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: `На вход логического элемента <strong>XOR</strong> поданы сигналы <strong>${s1}</strong> и <strong>${s2}</strong>. Полученный результат подали на один из входов элемента <strong>ИЛИ</strong>, на второй вход которого подан сигнал <strong>${s3}</strong>. Какой сигнал будет на выходе?`,
+                    correctOption: String(finalOut),
+                    distractors: [String(1 - finalOut), "Неопределённый", "Зависит от тактовой частоты"],
+                    explanation: `1) XOR(${s1}, ${s2}) = ${xorOut}; 2) ИЛИ(${xorOut}, ${s3}) = ${finalOut}.`
+                }));
+            })();
+
+            (() => {
+                const gates = [
+                    {
+                        text: "На два входа логического элемента подаются сигналы. На выходе появляется <strong>1</strong> только в том случае, если сигналы на входах <strong>не совпадают</strong> (один 0, другой 1). Какой это логический элемент?",
+                        ans: "Исключающее ИЛИ (XOR)",
+                        d: ["Конъюнктор (И)", "Дизъюнктор (ИЛИ)", "Инвертор (НЕ)"],
+                        e: "Элемент XOR (сложение по модулю 2) выдаёт 1 только при различных входных сигналах."
+                    },
+                    {
+                        text: "Какой логический элемент компьютера называют «инвертором» и как он преобразует сигнал?",
+                        ans: "Элемент НЕ — меняет входной уровень сигнала на противоположный (0 → 1, 1 → 0)",
+                        d: [
+                            "Элемент И — умножает входные сигналы",
+                            "Элемент ИЛИ — пропускает сигнал при наличии хотя бы одной единицы",
+                            "Элемент XOR — сравнивает два бита на равенство"
+                        ],
+                        e: "Инвертором называется логический элемент НЕ (NOT), выполняющий операцию отрицания."
+                    }
+                ];
+                const g = pick(gates);
+                generated.push(buildMCQ({
+                    objective: "9.3.2.1",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: g.text,
+                    correctOption: g.ans,
+                    distractors: g.d,
+                    explanation: g.e
+                }));
+            })();
+
+            (() => {
+                generated.push(buildMCQ({
+                    objective: "9.3.2.1",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: "На трёхвходовой логический элемент <strong>И</strong> подаются двоичные сигналы A, B, C. При каком условии на выходе элемента появится сигнал <strong>1</strong>?",
+                    correctOption: "Только когда все три входных сигнала одновременно равны 1 (A=1, B=1, C=1)",
+                    distractors: [
+                        "Когда хотя бы один из входных сигналов равен 1",
+                        "Когда все три входных сигнала равны 0",
+                        "Когда количество единиц на входах нечётное"
+                    ],
+                    explanation: "Конъюнктор (элемент И) формирует на выходе 1 исключительно при одновременной подаче единиц на все входы."
+                }));
+            })();
+
+            (() => {
+                generated.push(buildMatchingQuestion({
+                    objective: "9.3.2.1",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: "Установите соответствие между названиями логических элементов ПК и их обозначениями по стандарту ГОСТ:",
+                    pairs: [
+                        { left: "Конъюнктор (И)", right: "Прямоугольник со знаком «&»" },
+                        { left: "Дизъюнктор (ИЛИ)", right: "Прямоугольник со знаком «1»" },
+                        { left: "Инвертор (НЕ)", right: "Кружок (инверсия) на выходе элемента" },
+                        { left: "Исключающее ИЛИ (XOR)", right: "Прямоугольник со знаком «=1»" }
+                    ],
+                    explanation: "По ГОСТ: & — конъюнктор (И), 1 — дизъюнктор (ИЛИ), кружок на выходе — инвертор (НЕ), =1 — исключающее ИЛИ (XOR)."
+                }));
+            })();
+
+            (() => {
+                const A = randInt(0, 1), B = randInt(0, 1), C = randInt(0, 1);
+                const andOut = (A === 1 && B === 1) ? 1 : 0;
+                const notOut = 1 - andOut;
+                const xorOut = (notOut !== C) ? 1 : 0;
+                generated.push(buildMCQ({
+                    objective: "9.3.2.1",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: `Схема состоит из последовательно соединённых элементов: сначала два сигнала <strong>A=${A}</strong> и <strong>B=${B}</strong> поступают на элемент <strong>И</strong>, затем выход этого элемента поступает на элемент <strong>НЕ</strong>, а далее результат вместе с сигналом <strong>C=${C}</strong> поступает на элемент <strong>XOR</strong>. Чему равен итоговый выходной сигнал?`,
+                    correctOption: String(xorOut),
+                    distractors: [String(1 - xorOut), "Невозможно определить", "2"],
+                    explanation: `1) И(${A}, ${B}) = ${andOut}; 2) НЕ(${andOut}) = ${notOut}; 3) XOR(${notOut}, ${C}) = ${xorOut}.`
+                }));
+            })();
+
+            (() => {
+                const labelSets = [
+                    ["A", "B", "C"],
+                    ["X", "Y", "Z"],
+                    ["P", "Q", "R"]
+                ];
+                const [l0, l1, l2] = pick(labelSets);
+                generated.push(buildMCQ({
+                    objective: "9.3.2.2",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: "Определите логическое выражение, соответствующее приведённой функциональной схеме (по стандарту ГОСТ):",
+                    diagram: generateCircuitSVG('not_and_or', [l0, l1, l2]),
+                    correctOption: `(¬${l0} ∧ ${l1}) ∨ ${l2}`,
+                    distractors: [
+                        `¬(${l0} ∧ ${l1}) ∨ ${l2}`,
+                        `¬${l0} ∧ (${l1} ∨ ${l2})`,
+                        `(¬${l0} ∨ ${l1}) ∧ ${l2}`
+                    ],
+                    explanation: `Вход ${l0} проходит через инвертор (¬${l0}), объединяется с ${l1} на конъюнкторе (&) → (¬${l0} ∧ ${l1}), затем с ${l2} на дизъюнкторе (1) → (¬${l0} ∧ ${l1}) ∨ ${l2}.`
+                }));
+            })();
+
+            (() => {
+                const formulas = [
+                    { f: "F = ¬(A ∨ B) ∧ (B ⊕ C)", count: "4 элемента", d: ["3 элемента", "5 элементов", "2 элемента"], e: "4 элемента: ИЛИ (A ∨ B), НЕ (инверсия), XOR (B ⊕ C), И (объединение)." },
+                    { f: "F = (¬A ∧ ¬B) ∨ (A ⊕ C)", count: "5 элементов", d: ["3 элемента", "4 элемента", "6 элементов"], e: "5 элементов: два инвертора НЕ (для A и B), элемент И, элемент XOR и выходной элемент ИЛИ." },
+                    { f: "F = (A ∧ B) ∨ ¬C", count: "3 элемента", d: ["2 элемента", "4 элемента", "5 элементов"], e: "3 элемента: конъюнктор И (A ∧ B), инвертор НЕ (¬C) и дизъюнктор ИЛИ." }
+                ];
+                const item = pick(formulas);
+                generated.push(buildMCQ({
+                    objective: "9.3.2.2",
+                    points: 1,
+                    difficulty: "Базовый",
+                    text: "Сколько базовых логических элементов (И, ИЛИ, НЕ, XOR) потребуется для построения схемы по следующему выражению?",
+                    formula: item.f,
+                    correctOption: item.count,
+                    distractors: item.d,
+                    explanation: item.e
+                }));
+            })();
+
+            (() => {
+                const labelSets = [
+                    ["X", "Y", "Z"],
+                    ["A", "B", "C"],
+                    ["K", "L", "M"]
+                ];
+                const [l0, l1, l2] = pick(labelSets);
+                generated.push(buildMCQ({
+                    objective: "9.3.2.2",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: "Выберите логическое выражение, описывающее работу данной комбинационной схемы:",
+                    diagram: generateCircuitSVG('and_or_xor', [l0, l1, l2]),
+                    correctOption: `(${l0} ∧ ${l1}) ⊕ (${l1} ∨ ${l2})`,
+                    distractors: [
+                        `(${l0} ∨ ${l1}) ⊕ (${l1} ∧ ${l2})`,
+                        `(${l0} ∧ ${l1}) ≡ (${l1} ∨ ${l2})`,
+                        `${l0} ∧ (${l1} ⊕ ${l1}) ∨ ${l2}`
+                    ],
+                    explanation: `Верхний элемент & формирует (${l0} ∧ ${l1}), нижний элемент 1 формирует (${l1} ∨ ${l2}). Выходной элемент =1 (XOR) объединяет их: (${l0} ∧ ${l1}) ⊕ (${l1} ∨ ${l2}).`
+                }));
+            })();
+
+            (() => {
+                const A = randInt(0, 1), B = randInt(0, 1), C = randInt(0, 1);
+                const w1 = 1 - A;
+                const w2 = (w1 === 1 && B === 1) ? 1 : 0;
+                const w3 = (w2 === 1 || C === 1) ? 1 : 0;
+                generated.push(buildCircuitTraceQuestion({
+                    difficulty: "Средний",
+                    text: `<strong>Трассировка логической схемы:</strong> На входы схемы поданы сигналы <strong>A = ${A}, B = ${B}, C = ${C}</strong>. Нажимайте на индикаторы (<span class="font-mono bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">?</span>) на схеме или в карточках ниже, чтобы указать сигналы на каждом участке цепи:`,
+                    circuitType: 'not_and_or',
+                    labels: ['A', 'B', 'C'],
+                    values: [A, B, C],
+                    wireDescriptions: {
+                        w1: 'Выход инвертора (¬A)',
+                        w2: 'Выход конъюнктора (&)',
+                        w3: 'Итоговый выход F дизъюнктора (1)'
+                    },
+                    expectedWires: { w1, w2, w3 },
+                    explanation: `1) Выход инвертора ¬A = ¬${A} = ${w1}; 2) Выход конъюнктора &(${w1}, ${B}) = ${w2}; 3) Выход дизъюнктора 1(${w2}, ${C}) = ${w3}.`
+                }));
+            })();
+
+            (() => {
+                const cases = [
+                    {
+                        text: "Для автоматического открытия шлагбаума (<strong>F = 1</strong>) требуется, чтобы сработал датчик пропуска (<strong>A = 1</strong>), а датчик препятствия (<strong>B</strong>) был свободен (<strong>B = 0</strong>). Какая комбинация логических элементов реализует это условие?",
+                        ans: "Подать сигнал B на инвертор (НЕ), а его выход и сигнал A объединить элементом И (&)",
+                        d: [
+                            "Подать сигнал A на инвертор (НЕ), а его выход и сигнал B объединить элементом ИЛИ (1)",
+                            "Объединить сигналы A и B элементом XOR (=1)",
+                            "Подать оба сигнала A и B на элемент И-НЕ"
+                        ],
+                        e: "Условие F = 1 только при A=1 и B=0 описывается формулой A ∧ ¬B: сигнал B инвертируется, затем объединяется с A через конъюнктор И."
+                    },
+                    {
+                        text: "Ученик подключил элемент <strong>НЕ</strong> (инвертор) сразу после выхода элемента <strong>XOR</strong> с входами A и B. Какую логическую операцию реализует полученная схема?",
+                        ans: "Эквивалентность (A ≡ B)",
+                        d: ["Импликацию (A → B)", "Конъюнкцию (A ∧ B)", "Дизъюнкцию (A ∨ B)"],
+                        e: "Инверсия исключающего ИЛИ ¬(A ⊕ B) даёт 1 при одинаковых сигналах и 0 при разных, что соответствует эквивалентности (A ≡ B)."
+                    }
+                ];
+                const c = pick(cases);
+                generated.push(buildMCQ({
+                    objective: "9.3.2.2",
+                    points: 1,
+                    difficulty: "Средний",
+                    text: c.text,
+                    correctOption: c.ans,
+                    distractors: c.d,
+                    explanation: c.e
+                }));
+            })();
+
+            return shuffle(generated).map((q, index) => ({
+                ...q,
+                id: index + 1
+            }));
+        }
+
+        const TOTAL_TIME_SECONDS = 35 * 60;
+        const MAX_VIOLATIONS = 3;
+
+        let questionsData = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let timeRemaining = TOTAL_TIME_SECONDS;
+        let timerInterval = null;
+        let studentName = "";
+        let studentClass = "";
+        let variantCode = "";
+        let isQuizActive = false;
+
+        let violationCount = 0;
+        let violationLogs = [];
+        let lastViolationTime = 0;
+        let submissionReason = "manual";
+
+        function enterFullscreenSafe() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            }
+        }
+
+        function exitFullscreenSafe() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function triggerViolation(reasonText) {
+            if (!isQuizActive) return;
+
+            const now = Date.now();
+            if (now - lastViolationTime < 1500) return;
+            lastViolationTime = now;
+
+            violationCount++;
+            const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            violationLogs.push(`${timeStr} (${reasonText})`);
+
+            document.getElementById('violation-counter-header').textContent = violationCount;
+            const pill = document.getElementById('anticheat-pill');
+            pill.className = "hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold";
+
+            if (violationCount >= MAX_VIOLATIONS) {
+                document.getElementById('anticheat-modal').classList.add('hidden');
+                submitQuiz('anticheat');
+                return;
+            }
+
+            document.getElementById('ac-violation-badge').textContent = `НАРУШЕНИЕ №${violationCount} ИЗ ${MAX_VIOLATIONS}`;
+            document.getElementById('ac-violation-desc').innerHTML = `
+                Причина: <strong>${reasonText}</strong>.<br>
+                Осталось предупреждений: <strong>${MAX_VIOLATIONS - violationCount}</strong>. При достижении ${MAX_VIOLATIONS} нарушений работа будет автоматически заблокирована и сохранена в журнал учителя.
+            `;
+            document.getElementById('anticheat-modal').classList.remove('hidden');
+        }
+
+        function acknowledgeViolation() {
+            document.getElementById('anticheat-modal').classList.add('hidden');
+            enterFullscreenSafe();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isQuizActive) {
+                triggerViolation("Переключение вкладки или сворачивание браузера");
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (isQuizActive) {
+                triggerViolation("Потеря фокуса окна теста");
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && isQuizActive) {
+                triggerViolation("Выход из полноэкранного режима");
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            if (isQuizActive) e.preventDefault();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!isQuizActive) return;
+            const tag = e.target.tagName.toLowerCase();
+            const isEditable = tag === 'input' || tag === 'textarea';
+
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+                (e.ctrlKey && ['U', 'S', 'P'].includes(e.key.toUpperCase())) ||
+                (!isEditable && e.ctrlKey && ['C', 'X', 'A'].includes(e.key.toUpperCase()))
+            ) {
+                e.preventDefault();
+            }
+        });
+
+        function openDictionaryModal() {
+            document.getElementById('dictionary-modal').classList.remove('hidden');
+        }
+
+        function closeDictionaryModal() {
+            document.getElementById('dictionary-modal').classList.add('hidden');
+        }
+
+        function openJournalModal() {
+            renderJournalTable();
+            document.getElementById('journal-modal').classList.remove('hidden');
+        }
+
+        function closeJournalModal() {
+            document.getElementById('journal-modal').classList.add('hidden');
+        }
+
+        window.renderJournalTable = function() {
+            const wrapper = document.getElementById('journal-table-wrapper');
+            const searchQuery = (document.getElementById('journal-search').value || '').trim().toLowerCase();
+            const classFilter = document.getElementById('journal-class-filter').value;
+
+            const records = (window.savedResultsList || []).filter(rec => {
+                const matchName = !searchQuery || (rec.studentName || '').toLowerCase().includes(searchQuery);
+                const matchClass = classFilter === 'ALL' || rec.studentClass === classFilter;
+                return matchName && matchClass;
+            });
+
+            document.getElementById('journal-total-summary').textContent = `Показано записей: ${records.length} из ${(window.savedResultsList || []).length}`;
+
+            if (records.length === 0) {
+                wrapper.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <div class="text-3xl mb-2">📋</div>
+                        <h4 class="font-bold text-slate-800 text-sm">Записей пока нет</h4>
+                        <p class="text-xs text-slate-500 mt-1">После завершения работы учеником его баллы, процент и аналитика по целям обучения автоматически появятся в этом журнале.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            wrapper.innerHTML = `
+                <table class="w-full text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+                    <thead class="bg-slate-100 text-slate-700 font-bold">
+                        <tr>
+                            <th class="border border-slate-200 py-2.5 px-3">Ученик</th>
+                            <th class="border border-slate-200 py-2.5 px-2.5 text-center">Класс</th>
+                            <th class="border border-slate-200 py-2.5 px-2.5 text-center">Дата / Время</th>
+                            <th class="border border-slate-200 py-2.5 px-2.5 text-center">Вариант</th>
+                            <th class="border border-slate-200 py-2.5 px-2.5 text-center bg-emerald-50 text-emerald-900">Балл</th>
+                            <th class="border border-slate-200 py-2.5 px-2 text-center">9.2.1.1</th>
+                            <th class="border border-slate-200 py-2.5 px-2 text-center">9.2.1.2</th>
+                            <th class="border border-slate-200 py-2.5 px-2 text-center">9.3.2.1</th>
+                            <th class="border border-slate-200 py-2.5 px-2 text-center">9.3.2.2</th>
+                            <th class="border border-slate-200 py-2.5 px-2.5 text-center">Контроль</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${records.map(r => {
+                            const pctBadge = r.percentage >= 85
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : (r.percentage >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+                            const violBadge = r.violations === 0
+                                ? '<span class="text-emerald-700 font-semibold">0/3</span>'
+                                : `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">${r.violations}/3</span>`;
+                            return `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="border border-slate-200 py-2 px-3 font-semibold text-slate-900">${r.studentName}</td>
+                                    <td class="border border-slate-200 py-2 px-2.5 text-center">${r.studentClass}</td>
+                                    <td class="border border-slate-200 py-2 px-2.5 text-center font-mono text-xs text-slate-500">${r.dateFormatted}<br><span class="text-[11px]">(${r.timeSpent})</span></td>
+                                    <td class="border border-slate-200 py-2 px-2.5 text-center font-mono text-xs">${r.variantCode}</td>
+                                    <td class="border border-slate-200 py-2 px-2.5 text-center font-bold">
+                                        ${r.score} / 20 <span class="ml-1 px-1.5 py-0.5 rounded text-xs ${pctBadge}">${r.percentage}%</span>
+                                    </td>
+                                    <td class="border border-slate-200 py-2 px-2 text-center font-mono text-xs">${r.obj1}/5</td>
+                                    <td class="border border-slate-200 py-2 px-2 text-center font-mono text-xs">${r.obj2}/5</td>
+                                    <td class="border border-slate-200 py-2 px-2 text-center font-mono text-xs">${r.obj3}/5</td>
+                                    <td class="border border-slate-200 py-2 px-2 text-center font-mono text-xs">${r.obj4}/5</td>
+                                    <td class="border border-slate-200 py-2 px-2.5 text-center text-xs">${violBadge}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        };
+
+        function exportJournalCSV() {
+            const records = window.savedResultsList || [];
+            if (records.length === 0) return;
+
+            const headers = ["Учитель", "ФИО ученика", "Класс", "Дата и время", "Вариант", "Затрачено времени", "Баллы (из 20)", "Процент (%)", "9.2.1.1", "9.2.1.2", "9.3.2.1", "9.3.2.2", "Нарушения вкладок"];
+            const rows = records.map(r => [
+                `"${TEACHER_EMAIL}"`,
+                `"${(r.studentName || '').replace(/"/g, '""')}"`,
+                `"${r.studentClass}"`,
+                `"${r.dateFormatted}"`,
+                `"${r.variantCode}"`,
+                `"${r.timeSpent}"`,
+                r.score,
+                r.percentage,
+                r.obj1,
+                r.obj2,
+                r.obj3,
+                r.obj4,
+                r.violations
+            ]);
+
+            const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(e => e.join(";"))].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `СОР_Информатика_9класс_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz('timeout');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, timeRemaining) / 60);
+            const secs = Math.max(0, timeRemaining) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const displayEl = document.getElementById('timer-display');
+            const badgeEl = document.getElementById('timer-badge');
+            displayEl.textContent = formatted;
+
+            if (timeRemaining <= 180) {
+                badgeEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 font-mono font-bold text-rose-700 text-sm sm:text-base timer-urgent";
+            } else {
+                badgeEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-800 text-sm sm:text-base";
+            }
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classSelect = document.getElementById('student-class').value;
+            const errorBox = document.getElementById('start-error');
+
+            if (!nameInput) {
+                errorBox.classList.remove('hidden');
+                document.getElementById('student-name').focus();
+                return;
+            }
+            errorBox.classList.add('hidden');
+
+            studentName = nameInput;
+            studentClass = classSelect;
+            variantCode = `VAR-${randInt(1000, 9999)}`;
+
+            questionsData = generateUniqueTestSet();
+            userAnswers = questionsData.map(q => {
+                if (q.type === 'truth_table') {
+                    return {
+                        selectedVarCount: q.vars.length,
+                        rows: q.expectedRows.map(er => ({
+                            inputs: [...er.inputs],
+                            mid: null,
+                            final: null
+                        }))
+                    };
+                } else if (q.type === 'matching') {
+                    return new Array(q.pairs.length).fill("");
+                } else if (q.type === 'circuit_trace') {
+                    return { w1: null, w2: null, w3: null };
+                }
+                return null;
+            });
+
+            timeRemaining = TOTAL_TIME_SECONDS;
+            currentIndex = 0;
+            violationCount = 0;
+            violationLogs = [];
+            isQuizActive = true;
+
+            enterFullscreenSafe();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('header-quiz-controls').classList.remove('hidden');
+            document.getElementById('top-progress-container').classList.remove('hidden');
+
+            const varBadge = document.getElementById('header-variant-badge');
+            varBadge.textContent = variantCode;
+            varBadge.classList.remove('hidden');
+
+            document.getElementById('header-student-info').textContent = `${studentName} (${studentClass})`;
+            document.getElementById('violation-counter-header').textContent = "0";
+            document.getElementById('anticheat-pill').className = "hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold";
+
+            renderQuestionGrid();
+            renderQuestion(0);
+            updateProgressUI();
+            startTimer();
+        }
+
+        function getQuestionStatus(idx) {
+            const q = questionsData[idx];
+            const ans = userAnswers[idx];
+            if (q.type === 'mcq') {
+                return ans !== null ? 'complete' : 'empty';
+            } else if (q.type === 'matching') {
+                const filledCount = ans.filter(v => v !== "").length;
+                if (filledCount === 0) return 'empty';
+                return filledCount === q.pairs.length ? 'complete' : 'partial';
+            } else if (q.type === 'circuit_trace') {
+                const vals = [ans.w1, ans.w2, ans.w3];
+                const filled = vals.filter(v => v === 0 || v === 1).length;
+                if (filled === 0) return 'empty';
+                return filled === 3 ? 'complete' : 'partial';
+            } else if (q.type === 'truth_table') {
+                if (!ans || !ans.rows || ans.rows.length === 0) return 'empty';
+                const filledCells = ans.rows.reduce((acc, r) => acc + (r.mid !== null ? 1 : 0) + (r.final !== null ? 1 : 0), 0);
+                if (filledCells === 0) return 'empty';
+                return filledCells === ans.rows.length * 2 ? 'complete' : 'partial';
+            }
+            return 'empty';
+        }
+
+        function evaluateQuestionCorrectness(q, ans) {
+            if (q.type === 'mcq') {
+                return ans === q.correct;
+            } else if (q.type === 'matching') {
+                if (!Array.isArray(ans) || ans.length !== q.pairs.length) return false;
+                return q.pairs.every((p, i) => ans[i] === p.right);
+            } else if (q.type === 'circuit_trace') {
+                if (!ans) return false;
+                return ans.w1 === q.expectedWires.w1 && ans.w2 === q.expectedWires.w2 && ans.w3 === q.expectedWires.w3;
+            } else if (q.type === 'truth_table') {
+                return evaluateTruthTableAnswer(q, ans);
+            }
+            return false;
+        }
+
+        function evaluateTruthTableAnswer(q, ans) {
+            if (!ans || !ans.rows || ans.rows.length !== q.expectedRows.length) return false;
+            for (let i = 0; i < q.expectedRows.length; i++) {
+                const uRow = ans.rows[i];
+                const eRow = q.expectedRows[i];
+                if (uRow.mid !== eRow.mid || uRow.final !== eRow.final) return false;
+            }
+            return true;
+        }
+
+        function formatPts(val) {
+            return Number.isInteger(val) ? String(val) : val.toFixed(1);
+        }
+
+        function renderQuestion(index) {
+            currentIndex = index;
+            const q = questionsData[index];
+
+            document.getElementById('q-number-badge').textContent = `Вопрос ${q.id} из ${questionsData.length}`;
+            document.getElementById('q-objective-badge').textContent = `Цель: ${q.objective}`;
+            document.getElementById('q-points-badge').textContent = `${formatPts(q.points)} балл`;
+
+            const typeBadge = document.getElementById('q-type-badge');
+            const typeLabels = {
+                'truth_table': 'Конструктор таблицы',
+                'matching': 'Соответствие',
+                'circuit_trace': 'Трассировка схемы'
+            };
+            if (typeLabels[q.type]) {
+                typeBadge.textContent = typeLabels[q.type];
+                typeBadge.classList.remove('hidden');
+            } else {
+                typeBadge.classList.add('hidden');
+            }
+
+            const diffBadge = document.getElementById('q-difficulty-badge');
+            diffBadge.textContent = `${q.difficulty} уровень`;
+            if (q.difficulty === "Средний") {
+                diffBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70";
+            } else {
+                diffBadge.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+            }
+
+            let contentHTML = `<p class="text-base sm:text-lg text-slate-800 leading-relaxed">${q.text}</p>`;
+            if (q.formula) {
+                contentHTML += `<div class="pt-1"><div class="math-expr text-base sm:text-lg">${q.formula}</div></div>`;
+            }
+            if (q.table) {
+                contentHTML += q.table;
+            }
+            if (q.diagram) {
+                contentHTML += q.diagram;
+            }
+            if (q.type === 'circuit_trace') {
+                contentHTML += generateCircuitSVG(q.circuitType, q.labels, q.values, {
+                    qIdx: index,
+                    userWires: userAnswers[index]
+                });
+            }
+            document.getElementById('question-content').innerHTML = contentHTML;
+
+            const optionsContainer = document.getElementById('options-container');
+
+            if (q.type === 'mcq') {
+                const letters = ['A', 'B', 'C', 'D'];
+                optionsContainer.innerHTML = q.options.map((opt, optIdx) => {
+                    const isSelected = userAnswers[index] === optIdx;
+                    const baseClasses = isSelected
+                        ? "border-brand-600 bg-brand-50/70 ring-2 ring-brand-600/20"
+                        : "border-slate-200 hover:border-brand-300 hover:bg-slate-50";
+                    const letterClasses = isSelected
+                        ? "bg-brand-600 text-white border-brand-600"
+                        : "bg-white text-slate-600 border-slate-300 group-hover:border-brand-400";
+
+                    return `
+                        <button onclick="selectOption(${optIdx})" class="group w-full text-left p-3.5 sm:p-4 rounded-xl border ${baseClasses} transition flex items-center gap-3.5 cursor-pointer">
+                            <span class="w-8 h-8 rounded-lg border ${letterClasses} font-mono font-bold text-sm flex items-center justify-center shrink-0 transition">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-medium text-slate-800">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else if (q.type === 'matching') {
+                const curMatches = userAnswers[index];
+                optionsContainer.innerHTML = `
+                    <div class="space-y-3">
+                        ${q.pairs.map((pair, pIdx) => `
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                                <div class="md:col-span-5 font-mono font-bold text-sm text-slate-900 bg-white px-3 py-2 rounded-lg border border-slate-200">
+                                    ${pIdx + 1}. ${pair.left}
+                                </div>
+                                <div class="md:col-span-1 text-center text-slate-400 font-bold hidden md:block">→</div>
+                                <div class="md:col-span-6">
+                                    <select onchange="handleMatchingSelect(${index}, ${pIdx}, this.value)" class="w-full px-3 py-2.5 rounded-xl border ${curMatches[pIdx] ? 'border-brand-500 bg-brand-50/40 font-semibold text-slate-900' : 'border-slate-300 bg-white text-slate-600'} text-xs sm:text-sm outline-none focus:border-brand-600 cursor-pointer">
+                                        <option value="">— Выберите соответствие —</option>
+                                        ${q.rightPool.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}" ${curMatches[pIdx] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (q.type === 'circuit_trace') {
+                const wState = userAnswers[index];
+                const wireKeys = ['w1', 'w2', 'w3'];
+                optionsContainer.innerHTML = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-900">
+                            Контрольные точки схемы (нажимайте для переключения ? → 0 → 1):
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${wireKeys.map((wk, i) => {
+                                const val = wState[wk];
+                                const label = val === null ? '?' : String(val);
+                                const btnCls = val === null
+                                    ? 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'
+                                    : (val === 1 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-800 text-white border-slate-800');
+                                return `
+                                    <button type="button" onclick="toggleCircuitWire(${index}, '${wk}')" class="p-3 rounded-xl bg-white border border-indigo-200/80 hover:border-indigo-400 flex items-center justify-between gap-2 transition cursor-pointer">
+                                        <span class="text-xs font-semibold text-slate-700 text-left">${i + 1}. ${q.wireDescriptions[wk]}</span>
+                                        <span class="w-9 h-9 rounded-lg border font-mono font-bold text-base flex items-center justify-center shrink-0 ${btnCls}">
+                                            ${label}
+                                        </span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (q.type === 'truth_table') {
+                renderTruthTableBuilder(q, index, optionsContainer);
+            }
+
+            document.getElementById('prev-btn').disabled = index === 0;
+            const nextBtnText = document.getElementById('next-btn-text');
+            nextBtnText.textContent = (index === questionsData.length - 1) ? "Завершить тест" : "Далее";
+
+            renderQuestionGrid();
+        }
+
+        function selectOption(optIdx) {
+            userAnswers[currentIndex] = optIdx;
+            renderQuestion(currentIndex);
+            updateProgressUI();
+        }
+
+        function handleMatchingSelect(qIdx, pairIdx, val) {
+            userAnswers[qIdx][pairIdx] = val;
+            renderQuestion(qIdx);
+            updateProgressUI();
+        }
+
+        function toggleCircuitWire(qIdx, wireKey) {
+            const cur = userAnswers[qIdx][wireKey];
+            if (cur === null) userAnswers[qIdx][wireKey] = 0;
+            else userAnswers[qIdx][wireKey] = cur === 0 ? 1 : 0;
+            renderQuestion(qIdx);
+            updateProgressUI();
+        }
+
+        function renderTruthTableBuilder(q, qIdx, container) {
+            const state = userAnswers[qIdx];
+            const headers = q.vars;
+
+            container.innerHTML = `
+                <div class="p-4 sm:p-5 rounded-2xl bg-purple-50/60 border border-purple-200/80 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-900">
+                        Заполните значения столбцов (клик по ячейке переключает: ? → 0 → 1):
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full max-w-md mx-auto text-center border-collapse border border-slate-300 font-mono text-sm bg-white rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-slate-800">
+                                <tr>
+                                    <th class="border border-slate-300 py-2 px-2 text-xs text-slate-500 w-10">#</th>
+                                    ${headers.map(h => `<th class="border border-slate-300 py-2 px-3 font-bold">${h}</th>`).join('')}
+                                    <th class="border border-slate-300 py-2 px-3 bg-blue-50 text-blue-900 font-bold">${q.intermediateHeader}</th>
+                                    <th class="border border-slate-300 py-2 px-3 bg-emerald-50 text-emerald-900 font-bold">F</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.rows.map((row, rIdx) => `
+                                    <tr class="hover:bg-slate-50/80">
+                                        <td class="border border-slate-300 py-1.5 px-2 text-xs text-slate-400">${rIdx + 1}</td>
+                                        ${row.inputs.map(val => `
+                                            <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-800 bg-slate-50/60">${val}</td>
+                                        `).join('')}
+                                        <td class="border border-slate-300 py-1.5 px-2 bg-blue-50/30">
+                                            <button type="button" onclick="toggleTruthTableCell(${qIdx}, ${rIdx}, 'mid')" class="w-11 h-8 rounded-lg font-bold text-sm border transition cursor-pointer ${row.mid === null ? 'bg-blue-50 text-blue-500 border-blue-200 hover:bg-blue-100' : (row.mid === 1 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-900 border-blue-300')}">
+                                                ${row.mid === null ? '?' : row.mid}
+                                            </button>
+                                        </td>
+                                        <td class="border border-slate-300 py-1.5 px-2 bg-emerald-50/30">
+                                            <button type="button" onclick="toggleTruthTableCell(${qIdx}, ${rIdx}, 'final')" class="w-11 h-8 rounded-lg font-bold text-sm border transition cursor-pointer ${row.final === null ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' : (row.final === 1 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-900 border-emerald-300')}">
+                                                ${row.final === null ? '?' : row.final}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTruthTableCell(qIdx, rIdx, colType) {
+            const row = userAnswers[qIdx].rows[rIdx];
+            const cycle = (v) => (v === null ? 0 : (v === 0 ? 1 : 0));
+            if (colType === 'mid') {
+                row.mid = cycle(row.mid);
+            } else if (colType === 'final') {
+                row.final = cycle(row.final);
+            }
+            renderQuestion(qIdx);
+            updateProgressUI();
+        }
+
+        function clearCurrentAnswer() {
+            const q = questionsData[currentIndex];
+            if (q.type === 'truth_table') {
+                userAnswers[currentIndex].rows.forEach(r => {
+                    r.mid = null;
+                    r.final = null;
+                });
+            } else if (q.type === 'matching') {
+                userAnswers[currentIndex] = new Array(q.pairs.length).fill("");
+            } else if (q.type === 'circuit_trace') {
+                userAnswers[currentIndex] = { w1: null, w2: null, w3: null };
+            } else {
+                userAnswers[currentIndex] = null;
+            }
+            renderQuestion(currentIndex);
+            updateProgressUI();
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) renderQuestion(currentIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questionsData.length - 1) {
+                renderQuestion(currentIndex + 1);
+            } else {
+                openFinishModal();
+            }
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = questionsData.map((q, idx) => {
+                const isCurrent = idx === currentIndex;
+                const status = getQuestionStatus(idx);
+
+                let btnClass = "h-8 rounded-lg font-mono text-xs font-bold border transition cursor-pointer ";
+                if (isCurrent) {
+                    btnClass += "bg-brand-600 text-white border-brand-600 shadow-xs scale-105";
+                } else if (status === 'complete') {
+                    btnClass += "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100";
+                } else if (status === 'partial') {
+                    btnClass += "bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100";
+                } else {
+                    btnClass += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+                }
+
+                return `<button onclick="renderQuestion(${idx})" class="${btnClass}">${q.id}</button>`;
+            }).join('');
+        }
+
+        function updateProgressUI() {
+            const answeredCount = questionsData.filter((_, idx) => getQuestionStatus(idx) === 'complete').length;
+            const total = questionsData.length;
+            const pct = Math.round((answeredCount / total) * 100);
+
+            document.getElementById('header-progress-text').textContent = `Готово: ${answeredCount} из ${total}`;
+            document.getElementById('sidebar-answered-count').textContent = `${answeredCount} / ${total}`;
+            document.getElementById('top-progress-bar').style.width = `${pct}%`;
+        }
+
+        function openFinishModal() {
+            const answeredCount = questionsData.filter((_, idx) => getQuestionStatus(idx) === 'complete').length;
+            const unanswered = questionsData.length - answeredCount;
+            const summaryText = document.getElementById('modal-summary-text');
+
+            if (unanswered > 0) {
+                summaryText.innerHTML = `Вы полностью выполнили <strong>${answeredCount} из ${questionsData.length}</strong> заданий. Не завершено: <strong class="text-amber-600">${unanswered}</strong>. Вы уверены, что хотите завершить работу?`;
+            } else {
+                summaryText.innerHTML = `Вы выполнили <strong>все ${questionsData.length} заданий</strong>! Готовы отправить работу на проверку?`;
+            }
+
+            document.getElementById('finish-modal').classList.remove('hidden');
+        }
+
+        function closeFinishModal() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+
+        let lastReportSummaryText = "";
+
+        function submitQuiz(reason = 'manual') {
+            isQuizActive = false;
+            submissionReason = reason;
+            clearInterval(timerInterval);
+            closeFinishModal();
+            closeDictionaryModal();
+            document.getElementById('anticheat-modal').classList.add('hidden');
+            exitFullscreenSafe();
+
+            const elapsedSeconds = TOTAL_TIME_SECONDS - Math.max(0, timeRemaining);
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+            const timeFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            const MAX_TOTAL_POINTS = 20;
+            let totalScore = 0;
+            const objectivesStats = {
+                "9.2.1.1": {
+                    title: "Логические операции (5 × 1 б.)",
+                    descriptor: "Определяет истинность высказываний, сопоставляет фрагменты таблиц истинности и применяет операции",
+                    earnedPts: 0, maxPts: 0, correctCount: 0, totalCount: 0
+                },
+                "9.2.1.2": {
+                    title: "Таблицы истинности (5 × 1 б.)",
+                    descriptor: "Определяет размерность 2ⁿ, распознаёт выражения по фрагментам и строит таблицы истинности",
+                    earnedPts: 0, maxPts: 0, correctCount: 0, totalCount: 0
+                },
+                "9.3.2.1": {
+                    title: "Логические элементы ПК (5 × 1 б.)",
+                    descriptor: "Объясняет принципы работы элементов И, ИЛИ, НЕ, XOR и их обозначения по ГОСТ",
+                    earnedPts: 0, maxPts: 0, correctCount: 0, totalCount: 0
+                },
+                "9.3.2.2": {
+                    title: "Логические схемы (5 × 1 б.)",
+                    descriptor: "Преобразует логические выражения в схемы по ГОСТ и выполняет трассировку сигналов",
+                    earnedPts: 0, maxPts: 0, correctCount: 0, totalCount: 0
+                }
+            };
+
+            questionsData.forEach((q, idx) => {
+                objectivesStats[q.objective].totalCount++;
+                objectivesStats[q.objective].maxPts += q.points;
+                const isCorrect = evaluateQuestionCorrectness(q, userAnswers[idx]);
+
+                if (isCorrect) {
+                    totalScore += q.points;
+                    objectivesStats[q.objective].earnedPts += q.points;
+                    objectivesStats[q.objective].correctCount++;
+                }
+            });
+
+            const percentage = Math.round((totalScore / MAX_TOTAL_POINTS) * 100);
+
+            const now = new Date();
+            const dateFormatted = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const attemptId = `${Date.now()}_${variantCode}_${Math.random().toString(36).slice(2, 7)}`;
+            const resultRecordForSave = {
+                attemptId,
+                teacherEmail: TEACHER_EMAIL,
+                studentName,
+                studentClass,
+                variantCode,
+                score: totalScore,
+                maxScore: MAX_TOTAL_POINTS,
+                percentage,
+                timeSpent: timeFormatted,
+                violations: violationCount,
+                obj1: objectivesStats["9.2.1.1"].earnedPts,
+                obj2: objectivesStats["9.2.1.2"].earnedPts,
+                obj3: objectivesStats["9.3.2.1"].earnedPts,
+                obj4: objectivesStats["9.3.2.2"].earnedPts,
+                dateFormatted,
+                timestampMs: Date.now()
+            };
+            if (typeof window.saveResultRecord === 'function') {
+                window.saveResultRecord(resultRecordForSave);
+            }
+            const formUrl = (typeof buildGoogleFormUrl === 'function') ? buildGoogleFormUrl(resultRecordForSave) : null;
+            const sendBtn = document.getElementById('send-to-teacher-form-btn');
+            if (formUrl) {
+                window.__lastGoogleFormUrl = formUrl;
+                if (sendBtn) sendBtn.classList.remove('hidden');
+                window.open(formUrl, '_blank', 'noopener');
+            } else if (sendBtn) {
+                sendBtn.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('header-quiz-controls').classList.add('hidden');
+            document.getElementById('top-progress-container').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            document.getElementById('res-student-name').textContent = `${studentName} • ${studentClass}`;
+            document.getElementById('res-variant-badge').textContent = variantCode;
+
+            let metaText = `Затраченное время: ${timeFormatted}`;
+            if (reason === 'timeout') metaText = `Время вышло (35:00) • Завершено автоматически`;
+            if (reason === 'anticheat') metaText = `ДОСРОЧНАЯ БЛОКИРОВКА (3 нарушения вкладок) • Время: ${timeFormatted}`;
+            document.getElementById('res-meta').textContent = metaText;
+
+            document.getElementById('res-score').textContent = formatPts(totalScore);
+
+            const pctBadge = document.getElementById('res-percent-badge');
+            pctBadge.textContent = `${percentage}%`;
+            if (percentage >= 85) {
+                pctBadge.className = "w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-xl shadow-lg";
+            } else if (percentage >= 60) {
+                pctBadge.className = "w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-xl shadow-lg";
+            } else {
+                pctBadge.className = "w-16 h-16 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-extrabold text-xl shadow-lg";
+            }
+
+            const proctorBanner = document.getElementById('res-proctor-banner');
+            const proctorIcon = document.getElementById('res-proctor-icon');
+            const proctorStatus = document.getElementById('res-proctor-status');
+            const proctorTimestamps = document.getElementById('res-proctor-timestamps');
+
+            if (violationCount === 0) {
+                proctorBanner.className = "px-6 py-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm";
+                proctorIcon.textContent = "🛡️";
+                proctorStatus.className = "font-semibold text-emerald-900";
+                proctorStatus.textContent = "Нарушений режима тестирования не зафиксировано (0/3). Результат сохранён в журнал.";
+                proctorTimestamps.textContent = "Статус: Чисто";
+            } else {
+                proctorBanner.className = "px-6 py-3.5 bg-rose-50 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm";
+                proctorIcon.textContent = "⚠️";
+                proctorStatus.className = "font-bold text-rose-900";
+                proctorStatus.textContent = `Зафиксировано нарушений (выход из вкладки/экрана): ${violationCount} из 3`;
+                proctorTimestamps.textContent = violationLogs.join(" | ");
+            }
+
+            lastReportSummaryText = [
+                `СОР Информатика 9 класс РК (2 четверть, Раздел 2)`,
+                `Учитель: ${TEACHER_EMAIL}`,
+                `Ученик: ${studentName} (${studentClass})`,
+                `Вариант: ${variantCode}`,
+                `Результат: ${formatPts(totalScore)} / 20 баллов (${percentage}%)`,
+                `Время: ${timeFormatted}`,
+                `Нарушения (выход со страницы): ${violationCount}/3 ${violationLogs.length ? '[' + violationLogs.join('; ') + ']' : ''}`,
+                `Баллы по целям ГОСО РК:`,
+                `• 9.2.1.1 (Логические операции): ${formatPts(objectivesStats["9.2.1.1"].earnedPts)} / 5 б.`,
+                `• 9.2.1.2 (Таблицы истинности): ${formatPts(objectivesStats["9.2.1.2"].earnedPts)} / 5 б.`,
+                `• 9.3.2.1 (Логические элементы ПК): ${formatPts(objectivesStats["9.3.2.1"].earnedPts)} / 5 б.`,
+                `• 9.3.2.2 (Логические схемы): ${formatPts(objectivesStats["9.3.2.2"].earnedPts)} / 5 б.`
+            ].join("\n");
+
+            const breakdownContainer = document.getElementById('objectives-breakdown');
+            breakdownContainer.innerHTML = Object.entries(objectivesStats).map(([code, stat]) => {
+                const objPct = Math.round((stat.earnedPts / stat.maxPts) * 100);
+                const barColor = objPct >= 80 ? 'bg-emerald-500' : (objPct >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${code}</span>
+                            <span class="text-sm font-bold text-slate-900">${formatPts(stat.earnedPts)} / ${formatPts(stat.maxPts)} б. (${objPct}%)</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800">${stat.title}</div>
+                        <div class="text-[11px] text-slate-500 leading-snug">Дескриптор: ${stat.descriptor}</div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${objPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const totalWrongQuestions = Object.values(objectivesStats).reduce((acc, s) => acc + (s.totalCount - s.correctCount), 0);
+            document.getElementById('wrong-count').textContent = totalWrongQuestions;
+            renderReviewList('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyTeacherReport() {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = lastReportSummaryText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            const label = document.getElementById('copy-report-text');
+            const original = label.textContent;
+            label.textContent = "Скопировано!";
+            setTimeout(() => {
+                label.textContent = original;
+            }, 2500);
+        }
+
+        function filterReview(mode) {
+            const btnAll = document.getElementById('filter-all');
+            const btnWrong = document.getElementById('filter-wrong');
+
+            if (mode === 'all') {
+                btnAll.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer";
+                btnWrong.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+            } else {
+                btnWrong.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer";
+                btnAll.className = "px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+            }
+            renderReviewList(mode);
+        }
+
+        function renderReviewList(mode) {
+            const container = document.getElementById('review-list');
+            const letters = ['A', 'B', 'C', 'D'];
+
+            const filtered = questionsData
+                .map((q, idx) => {
+                    const isCorrect = evaluateQuestionCorrectness(q, userAnswers[idx]);
+                    return { q, idx, userAns: userAnswers[idx], isCorrect };
+                })
+                .filter(item => mode === 'all' || !item.isCorrect);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <div class="text-3xl mb-2">🎉</div>
+                        <h4 class="font-bold text-slate-900">Ошибок нет!</h4>
+                        <p class="text-sm text-slate-500 mt-1">Все 20 заданий выполнены абсолютно верно (20 / 20 баллов).</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(({ q, userAns, isCorrect }) => {
+                const borderClass = isCorrect ? "border-emerald-200" : "border-rose-200";
+                const statusBadge = isCorrect
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Верно (${formatPts(q.points)} б.)</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">✕ Ошибка (0 / ${formatPts(q.points)} б.)</span>`;
+
+                let comparisonBlock = '';
+
+                if (q.type === 'mcq') {
+                    const userAnsText = userAns !== null
+                        ? `${letters[userAns]}) ${q.options[userAns]}`
+                        : "Нет ответа";
+                    const correctAnsText = `${letters[q.correct]}) ${q.options[q.correct]}`;
+
+                    comparisonBlock = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm">
+                            <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'}">
+                                <div class="text-xs font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'} mb-0.5">Ваш ответ:</div>
+                                <div class="font-medium text-slate-900">${userAnsText}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-semibold text-slate-500 mb-0.5">Правильный ответ:</div>
+                                <div class="font-bold text-emerald-700">${correctAnsText}</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'matching') {
+                    comparisonBlock = `
+                        <div class="space-y-2 pt-2 text-xs sm:text-sm">
+                            ${q.pairs.map((p, i) => {
+                                const uChoice = userAns[i] || "Не выбрано";
+                                const rowOk = uChoice === p.right;
+                                return `
+                                    <div class="p-2.5 rounded-xl border ${rowOk ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                        <span class="font-mono font-bold text-slate-900">${p.left}</span>
+                                        <div class="text-right">
+                                            <span class="${rowOk ? 'text-emerald-800 font-semibold' : 'text-rose-800 line-through'}">${uChoice}</span>
+                                            ${!rowOk ? `<span class="block text-emerald-700 font-bold">→ ${p.right}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else if (q.type === 'circuit_trace') {
+                    const wireKeys = ['w1', 'w2', 'w3'];
+                    comparisonBlock = `
+                        <div class="pt-2 space-y-3">
+                            ${generateCircuitSVG(q.circuitType, q.labels, q.values, null)}
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                                ${wireKeys.map((wk, i) => {
+                                    const uVal = userAns[wk] === null ? '?' : userAns[wk];
+                                    const eVal = q.expectedWires[wk];
+                                    const ok = uVal === eVal;
+                                    return `
+                                        <div class="p-2.5 rounded-xl border ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+                                            <div class="font-semibold text-slate-700 mb-1">${i + 1}. ${q.wireDescriptions[wk]}</div>
+                                            <div class="font-mono">Ваш: <strong>${uVal}</strong> • Эталон: <strong class="text-emerald-700">${eVal}</strong></div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'truth_table') {
+                    const varHeaders = q.vars;
+                    const expectedTableHTML = `
+                        <table class="w-full text-center border-collapse border border-slate-300 font-mono text-xs bg-white">
+                            <thead class="bg-slate-100">
+                                <tr>
+                                    ${varHeaders.map(v => `<th class="border border-slate-300 py-1 px-2">${v}</th>`).join('')}
+                                    <th class="border border-slate-300 py-1 px-2 bg-blue-50 text-blue-900">${q.intermediateHeader}</th>
+                                    <th class="border border-slate-300 py-1 px-2 bg-emerald-50 text-emerald-900">F</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${q.expectedRows.map(er => `
+                                    <tr>
+                                        ${er.inputs.map(b => `<td class="border border-slate-300 py-1 px-2">${b}</td>`).join('')}
+                                        <td class="border border-slate-300 py-1 px-2 font-semibold bg-blue-50/40">${er.mid}</td>
+                                        <td class="border border-slate-300 py-1 px-2 font-bold bg-emerald-50/40 text-emerald-800">${er.final}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    const userTableHTML = `
+                        <table class="w-full text-center border-collapse border border-slate-300 font-mono text-xs bg-white">
+                            <thead class="bg-slate-100">
+                                <tr>
+                                    ${varHeaders.map(v => `<th class="border border-slate-300 py-1 px-2">${v}</th>`).join('')}
+                                    <th class="border border-slate-300 py-1 px-2">${q.intermediateHeader}</th>
+                                    <th class="border border-slate-300 py-1 px-2">F</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${userAns.rows.map((ur, rIdx) => {
+                                    const expMatch = q.expectedRows[rIdx];
+                                    const midOk = ur.mid === expMatch.mid;
+                                    const finOk = ur.final === expMatch.final;
+                                    return `
+                                        <tr>
+                                            ${ur.inputs.map(b => `<td class="border border-slate-300 py-1 px-2">${b}</td>`).join('')}
+                                            <td class="border border-slate-300 py-1 px-2 font-semibold ${midOk ? 'text-emerald-700' : 'bg-rose-100 text-rose-800'}">${ur.mid === null ? '?' : ur.mid}</td>
+                                            <td class="border border-slate-300 py-1 px-2 font-bold ${finOk ? 'text-emerald-700' : 'bg-rose-100 text-rose-800'}">${ur.final === null ? '?' : ur.final}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    comparisonBlock = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-rose-50/70 border border-rose-200'}">
+                                <div class="text-xs font-bold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'} mb-2">Ваша таблица:</div>
+                                <div class="overflow-x-auto">${userTableHTML}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold text-slate-700 mb-2">Эталонная таблица истинности:</div>
+                                <div class="overflow-x-auto">${expectedTableHTML}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-xs border ${borderClass} p-5 sm:p-6 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-900 text-sm">Задание №${q.id}</span>
+                                <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">${q.objective}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="text-sm text-slate-800">${q.text}</div>
+                        ${q.formula ? `<div class="math-expr text-sm">${q.formula}</div>` : ''}
+                        ${q.table ? q.table : ''}
+                        ${q.diagram ? q.diagram : ''}
+
+                        ${comparisonBlock}
+
+                        <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100 text-xs sm:text-sm text-slate-700">
+                            <strong class="text-blue-900">Пояснение:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function restartQuiz() {
+            isQuizActive = false;
+            timeRemaining = TOTAL_TIME_SECONDS;
+            currentIndex = 0;
+            violationCount = 0;
+            violationLogs = [];
+            clearCalc();
+
+            const badgeEl = document.getElementById('timer-badge');
+            badgeEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-800 text-sm sm:text-base";
+
+            document.getElementById('header-variant-badge').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
